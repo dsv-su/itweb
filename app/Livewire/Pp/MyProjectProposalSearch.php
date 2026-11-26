@@ -43,24 +43,19 @@ class MyProjectProposalSearch extends Component
     public function render()
     {
         $user = Auth::user();
-        $search = $this->searchProposal;
+        $search = trim($this->searchProposal);
         $stateGroups = $this->proposalStateGroups();
         $proposals = ProjectProposal::with('dashboard')
-            //Filter to the authenticated user
-            ->where('user_id', $user->id)
+            ->when($search === '', fn ($query) => $query->where('user_id', $user->id))
             //Exclude pending
             ->where('status_stage3', '!=', 'pending')
             //Wrap ALL search conditions together
-            ->when($search, function($q) use ($search) {
+            ->when($search !== '', function($q) use ($search) {
                 $q->where(function($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
+                    $q->matchingProposalText($search)
                         ->orWhere('id',   'like', "%{$search}%")
-                        ->orWhereRaw(
-                            "JSON_UNQUOTE(JSON_EXTRACT(pp, '$.*')) LIKE ?",
-                            ["%{$search}%"]
-                        )
                         ->orWhereHas('dashboard', function($q2) use ($search) {
-                            $q2->where('state', 'like', "%{$search}%");
+                            $q2->whereRaw('LOWER(state) LIKE LOWER(?)', ["%{$search}%"]);
                     });
                 });
             })

@@ -782,6 +782,7 @@ class ProposalController extends Controller
             'title' => 'required',
             'objective' => 'required',
             'principal_investigator' => 'required',
+            'budget_phd' => ['nullable', 'numeric', 'min:0'],
             'user_comments' => ['nullable', 'string', 'max:5000'],
             'comment' => ['nullable', 'string', 'max:5000'],
             'edit_comments' => ['nullable', 'string', 'max:5000'],
@@ -789,7 +790,10 @@ class ProposalController extends Controller
             //'oh_cost' => 'required|numeric|max:56'
         ];
 
-        return $this->validate($request, $rules);
+        return $this->validate($request, $rules, [
+            'budget_phd.min' => 'PhD years must be zero or greater.',
+            'budget_phd.numeric' => 'PhD years must be a number.',
+        ]);
     }
 
     protected function comments_update(string $id, ?string $comment, ?string $type = null): int

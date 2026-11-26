@@ -6,29 +6,52 @@ use App\Models\Dashboard;
 use App\Models\ProjectProposal;
 use IcehouseVentures\LaravelChartjs\Builder;
 use IcehouseVentures\LaravelChartjs\Facades\Chartjs;
+use Illuminate\Database\Eloquent\Collection;
 
 /** Investigator counts are shared across overview, unit and research subject views */
 class PrincipalInvestigatorCharts
 {
     public function __construct(private StatsChartFactory $charts) {}
 
-    public function counts(int $year, bool $granted): array
+    private function proposals(int $year, bool $granted): Collection
     {
         // The subquery counts each proposal once, even with duplicate dashboard entries.
-        $proposals = ProjectProposal::query()
+        return ProjectProposal::query()
             ->whereIn('id', Dashboard::query()->select('request_id')->whereIn('state', $granted ? ['granted'] : ['sent', 'granted']))
             ->where('pp->submission_deadline', '>=', "$year-01-01")
             ->where('pp->submission_deadline', '<=', "$year-12-31")
             ->get(['pp']);
+    }
 
+    public function counts(int $year, bool $granted): array
+    {
         $counts = [];
-        foreach ($proposals as $proposal) {
+        foreach ($this->proposals($year, $granted) as $proposal) {
             $name = trim((string) ($proposal->pp['principal_investigator'] ?? '')) ?: 'Unknown principal investigator';
             $counts[$name] = ($counts[$name] ?? 0) + 1;
         }
         ksort($counts, SORT_NATURAL | SORT_FLAG_CASE);
 
         return $counts;
+    }
+
+    public function coInvestigators(int $year, bool $granted): Builder
+    {
+        $counts = [];
+        foreach ($this->proposals($year, $granted) as $proposal) {
+            $names = array_unique(array_map(
+                fn ($name) => trim((string) $name),
+                (array) ($proposal->pp['co_investigator_name'] ?? [])
+            ));
+            foreach ($names as $name) {
+                if ($name !== '') {
+                    $counts[$name] = ($counts[$name] ?? 0) + 1;
+                }
+            }
+        }
+        ksort($counts, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $this->countChart('barChartCoInvestigators', $counts, $granted ? 'Granted proposals' : 'Submitted proposals');
     }
 
     public function grouped(array $groupCounts, string $name = 'barChartPrincipalInvestigatorsGrouped', string $axisLabel = 'Proposals', bool $wholeNumbers = true, array $investigatorColors = []): Builder
@@ -126,13 +149,21 @@ class PrincipalInvestigatorCharts
 
     public function build(int $year, bool $granted): Builder
     {
-        $counts = $this->counts($year, $granted);
+        return $this->countChart(
+            'barChartPrincipalInvestigators',
+            $this->counts($year, $granted),
+            $granted ? 'Granted proposals' : 'Submitted proposals'
+        );
+    }
+
+    private function countChart(string $name, array $counts, string $label): Builder
+    {
 
         // Preserve full names and use whole-number ticks for proposal counts
         return $this->charts->bar(
-            'barChartPrincipalInvestigators',
+            $name,
             array_keys($counts),
-            $granted ? 'Granted proposals' : 'Submitted proposals',
+            $label,
             array_values($counts),
             'rgba(0, 123, 255, 1)'
         )->options(['scales' => ['y-left' => ['beginAtZero' => true, 'ticks' => ['precision' => 0]]]]);

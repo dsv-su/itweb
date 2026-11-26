@@ -33,6 +33,9 @@
             type="number"
             name="budget_phd"
             id="budget_phd"
+            min="0"
+            aria-describedby="budget_phd-warning"
+            oninput="document.getElementById('budget_phd-warning').hidden = !this.validity.rangeUnderflow"
             value="{{ old('budget_phd', $proposal->pp['budget_phd'] ?? '') }}"
             placeholder="Years of PhD co-financing"
             @class([
@@ -59,5 +62,11 @@
             </button>
         @endif
     </div>
+    <p id="budget_phd-warning" class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert" hidden>
+        PhD years must be zero or greater.
+    </p>
+    @error('budget_phd')
+        <p class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ $message }}</p>
+    @enderror
 
 </div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,28 @@ class ProjectProposal extends Model
         'pp' => 'array',
         'files' => 'array',
     ];
+
+    public function scopeMatchingProposalText(Builder $query, string $search): Builder
+    {
+        $pattern = '%'.mb_strtolower($search, 'UTF-8').'%';
+
+        return $query->where(function (Builder $query) use ($pattern) {
+            if ($query->getConnection()->getDriverName() === 'sqlite') {
+                $query->whereRaw("LOWER(REPLACE(REPLACE(REPLACE(name, 'Å', 'å'), 'Ä', 'ä'), 'Ö', 'ö')) LIKE ?", [$pattern])
+                    ->orWhereRaw("LOWER(REPLACE(REPLACE(REPLACE(pp, 'Å', 'å'), 'Ä', 'ä'), 'Ö', 'ö')) LIKE ?", [$pattern])
+                    ->orWhereExists(function ($json) use ($pattern) {
+                        $json->selectRaw('1')->fromRaw('json_tree(project_proposals.pp)')
+                            ->whereRaw("LOWER(REPLACE(REPLACE(REPLACE(json_tree.key, 'Å', 'å'), 'Ä', 'ä'), 'Ö', 'ö')) LIKE ?", [$pattern])
+                            ->orWhereRaw("LOWER(REPLACE(REPLACE(REPLACE(json_tree.atom, 'Å', 'å'), 'Ä', 'ä'), 'Ö', 'ö')) LIKE ?", [$pattern]);
+                    });
+
+                return;
+            }
+
+            $query->whereRaw('CAST(name AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_swedish_ci LIKE ?', [$pattern])
+                ->orWhereRaw('CAST(pp AS CHAR CHARACTER SET utf8mb4) COLLATE utf8mb4_swedish_ci LIKE ?', [$pattern]);
+        });
+    }
 
     public function submitter(): BelongsTo
     {

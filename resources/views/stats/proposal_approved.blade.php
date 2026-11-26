@@ -28,6 +28,12 @@
                     </div>
                 @endforeach
                 @include('stats.partials.investigator-chart')
+                @include('stats.partials.unit-chart', [
+                    'heading' => 'Proposals per co-investigator',
+                    'unitChart' => $coInvestigatorChart,
+                    'badge' => 'Granted',
+                    'note' => 'Proposals granted by the funder.',
+                ])
             </div>
         </div>
     </section>

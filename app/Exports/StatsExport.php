@@ -37,6 +37,9 @@ class StatsExport implements WithMultipleSheets
             $charts['Funding agency'] = $this->data['agencyChart'];
         }
         $charts['Principal investigators'] = $this->data['investigatorChart'];
+        if (isset($this->data['coInvestigatorChart'])) {
+            $charts['Co-investigators'] = $this->data['coInvestigatorChart'];
+        }
         if ($this->breakdown !== 'overview') {
             foreach ($this->data['investigatorBudgetCharts'] as $currency => $chart) {
                 $charts['Investigator budget '.strtoupper($currency)] = $chart;

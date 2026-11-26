@@ -7,7 +7,7 @@
     }"
     class="relative w-full mx-auto overflow-hidden text-sm font-normal bg-white divide-y divide-susecondary dark:divide-susecondary dark:bg-gray-800 dark:text-white"
 >
-    <p class="sr-only" id="accordion-instructions">
+    <p class="sr-only" id="{{ $accordionInstructionsId ?? 'accordion-instructions' }}">
         Accordion list. Use Enter or Space to expand a proposal. Press Escape to collapse.
     </p>
 
@@ -87,7 +87,7 @@
                             @keydown.escape.prevent="activeAccordion = ''"
                             :aria-expanded="activeAccordion === id"
                             aria-controls="{{ $panelId }}"
-                            aria-describedby="accordion-instructions"
+                            aria-describedby="{{ $accordionInstructionsId ?? 'accordion-instructions' }}"
                         >
                             <span x-text="activeAccordion === id ? 'Hide details' : 'View details'">View details</span>
                             <span class="sr-only">for {{ $proposal->pp['title'] }}</span>
@@ -468,7 +468,7 @@
             @if($review ?? false)
                 No Awaiting proposals
             @else
-                No Proposals were found.
+                {{ $emptyMessage ?? 'No Proposals were found.' }}
             @endif
         </div>
     @endforelse

@@ -10,7 +10,7 @@
                     </label>
 
                     <p id="proposal-search-hint" class="mt-1 text-sm text-gray-600 dark:text-neutral-300">
-                        Type to filter the list of proposals.
+                        {{ $searchHint ?? 'Type to filter the list of proposals.' }}
                     </p>
 
                     <div class="relative mt-2 w-full">

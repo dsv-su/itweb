@@ -46,6 +46,12 @@
                         </div>
                     </div>
                 @include('stats.partials.investigator-chart')
+                @include('stats.partials.unit-chart', [
+                    'heading' => 'Proposals per co-investigator',
+                    'unitChart' => $coInvestigatorChart,
+                    'badge' => 'Sent',
+                    'note' => 'Proposals sent to the funder, including those subsequently granted.',
+                ])
             </div>
         </div>
     </section>

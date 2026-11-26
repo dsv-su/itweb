@@ -70,7 +70,9 @@ class StatsController extends Controller
             $data['investigatorChart'] = app(PrincipalInvestigatorCharts::class)->grouped($summary['investigators']);
             $data['investigatorBudgetCharts'] = app(PrincipalInvestigatorCharts::class)->budgets($summary['investigator_budgets']);
         } elseif ($template !== 'stats.unavailable') {
-            $data['investigatorChart'] = app(PrincipalInvestigatorCharts::class)->build($fromYear, $granted);
+            $investigators = app(PrincipalInvestigatorCharts::class);
+            $data['investigatorChart'] = $investigators->build($fromYear, $granted);
+            $data['coInvestigatorChart'] = $investigators->coInvestigators($fromYear, $granted);
         }
 
         if (($validated['download'] ?? null) === 'xlsx') {

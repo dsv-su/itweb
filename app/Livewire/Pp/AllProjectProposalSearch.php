@@ -53,21 +53,11 @@ class AllProjectProposalSearch extends Component
     public function fetchProposals()
     {
         $stateGroups = $this->proposalStateGroups();
+        $search = trim($this->searchProposal);
 
         return ProjectProposal::with('dashboard')
             ->where('status_stage3', '!=', 'pending')
-            ->where(function($query) {
-                $query->where('name', 'like', '%'. $this->searchProposal .'%');
-
-                if ($this->hideDenied) {
-                    $query->orWhere('pp', 'like', '%'. $this->searchProposal .'%');
-                } else {
-                    $query->orWhereRaw(
-                        "JSON_UNQUOTE(JSON_EXTRACT(pp, '$.*')) LIKE ?",
-                        ["%{$this->searchProposal}%"]
-                    );
-                }
-            })
+            ->when($search !== '', fn ($query) => $query->matchingProposalText($search))
             ->when($this->hideDenied, function($query) {
                 $query->where('pp->status', '!=', 'denied');
             })

@@ -23,21 +23,10 @@
             {{-- Search --}}
             <section aria-labelledby="proposal-search-title" class="mb-4">
                 <h2 id="proposal-search-title" class="sr-only">Search proposals</h2>
-                @include('livewire.pp.partials.search')
+                @include('livewire.pp.partials.search', ['searchHint' => 'Search across all proposals, including your own.'])
             </section>
 
-            {{-- Results --}}
-            <section
-                id="proposal-list"
-                aria-labelledby="proposal-results-title"
-                class="mb-4 relative overflow-hidden rounded-2xl border border-susecondary bg-white dark:border-susecondary dark:bg-gray-800"
-            >
-                <h2 id="proposal-results-title" class="sr-only">Proposal results</h2>
-
-                <div class="flex flex-col md:flex-row items-center justify-between gap-3">
-                    @include('livewire.pp.partials.pp-list')
-                </div>
-            </section>
+            @include('livewire.pp.partials.search-results')
 
             {{-- Pagination --}}
             @if ($proposals->hasPages())
