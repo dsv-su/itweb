@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Table\TableStyle;
 
 class StatsChartSheet extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithEvents, WithHeadings, WithStrictNullComparison, WithTitle
 {
-    public function __construct(private string $name, private Builder $chart, private string $context, private int $index) {}
+    public function __construct(private string $name, private Builder $chart, private string $context, private int $index, private ?array $groupedHeadings = null) {}
 
     public function title(): string
     {
@@ -30,7 +30,7 @@ class StatsChartSheet extends DefaultValueBinder implements FromArray, ShouldAut
     public function headings(): array
     {
         if ($this->grouped()) {
-            return ['Group', 'Principal investigator', 'Value'];
+            return $this->groupedHeadings ?? ['Group', 'Principal investigator', 'Value'];
         }
 
         $headings = ['Category'];
@@ -107,6 +107,6 @@ class StatsChartSheet extends DefaultValueBinder implements FromArray, ShouldAut
 
     private function grouped(): bool
     {
-        return is_array($this->chart->get('labels')[0] ?? null);
+        return $this->groupedHeadings !== null || is_array($this->chart->get('labels')[0] ?? null);
     }
 }

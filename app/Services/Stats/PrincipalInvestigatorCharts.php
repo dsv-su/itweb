@@ -39,14 +39,8 @@ class PrincipalInvestigatorCharts
     {
         $counts = [];
         foreach ($this->proposals($year, $granted) as $proposal) {
-            $names = array_unique(array_map(
-                fn ($name) => trim((string) $name),
-                (array) ($proposal->pp['co_investigator_name'] ?? [])
-            ));
-            foreach ($names as $name) {
-                if ($name !== '') {
-                    $counts[$name] = ($counts[$name] ?? 0) + 1;
-                }
+            foreach ($proposal->coInvestigatorNames() as $name) {
+                $counts[$name] = ($counts[$name] ?? 0) + 1;
             }
         }
         ksort($counts, SORT_NATURAL | SORT_FLAG_CASE);

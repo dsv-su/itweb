@@ -23,6 +23,14 @@ class ProjectProposal extends Model
         'files' => 'array',
     ];
 
+    public function coInvestigatorNames(): array
+    {
+        return array_unique(array_filter(
+            array_map(fn ($name) => trim((string) $name), (array) ($this->pp['co_investigator_name'] ?? [])),
+            fn ($name) => $name !== ''
+        ));
+    }
+
     public function scopeMatchingProposalText(Builder $query, string $search): Builder
     {
         $pattern = '%'.mb_strtolower($search, 'UTF-8').'%';

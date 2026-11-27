@@ -11,7 +11,7 @@ class StatsExport implements WithMultipleSheets
     public function sheets(): array
     {
         $charts = [];
-        if ($this->breakdown === 'overview') {
+        if ($this->breakdown === 'overview' && isset($this->data['chart'])) {
             $overview = $this->data['chart'];
             if ($this->granted) {
                 foreach (['sek', 'eur', 'usd'] as $currency) {
@@ -26,7 +26,7 @@ class StatsExport implements WithMultipleSheets
                 $charts['PhD years'] = $overview['researchsubject_phd'];
                 $charts['Funding agency'] = $overview['agency'];
             }
-        } else {
+        } elseif ($this->breakdown !== 'overview') {
             $charts['Proposals by group'] = $this->data['chart'];
             foreach (['budgetCharts' => 'Requested budget ', 'cofinancingCharts' => 'Cofinancing '] as $key => $prefix) {
                 foreach ($this->data[$key] as $currency => $chart) {
@@ -36,7 +36,9 @@ class StatsExport implements WithMultipleSheets
             $charts['PhD years'] = $this->data['phdChart'];
             $charts['Funding agency'] = $this->data['agencyChart'];
         }
-        $charts['Principal investigators'] = $this->data['investigatorChart'];
+        if (isset($this->data['investigatorChart'])) {
+            $charts['Principal investigators'] = $this->data['investigatorChart'];
+        }
         if (isset($this->data['coInvestigatorChart'])) {
             $charts['Co-investigators'] = $this->data['coInvestigatorChart'];
         }
@@ -53,7 +55,15 @@ class StatsExport implements WithMultipleSheets
         };
         $sheets = [];
         foreach ($charts as $title => $chart) {
-            $sheets[] = new StatsChartSheet($title, $chart, $context, count($sheets) + 1);
+            $headings = $title === 'Co-investigators' && $this->breakdown !== 'overview'
+                ? [$this->breakdown === 'unit' ? 'Unit' : 'Research subject', 'Co-investigator', 'Proposals']
+                : null;
+            $sheets[] = new StatsChartSheet($title, $chart, $context, count($sheets) + 1, $headings);
+        }
+
+        if (isset($this->data['pipelineChart'])) {
+            $sheets[] = new StatsChartSheet('Proposal by deadline year', $this->data['pipelineChart'], 'All submission deadline years', count($sheets) + 1);
+            $sheets[] = new StatsChartSheet('Funding agency success', $this->data['agencySuccessChart'], 'Submission deadlines in '.$this->year.' | Granted ÷ decided', count($sheets) + 1);
         }
 
         return $sheets;

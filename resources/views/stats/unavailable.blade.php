@@ -12,8 +12,11 @@
 
     <section class="bg-white dark:bg-gray-900">
         <div class="max-w-6xl px-4 py-8 mx-auto lg:py-16">
-            @include('stats.partials.heading', ['title' => 'Proposal stats are unavailable'])
+            @include('stats.partials.heading', ['title' => isset($pipelineChart) ? 'Proposal outcomes' : 'Proposal stats are unavailable'])
 
+            <div class="mt-8 space-y-8">
+                @include('stats.partials.outcome-charts')
+            </div>
         </div>
     </section>
 @endsection

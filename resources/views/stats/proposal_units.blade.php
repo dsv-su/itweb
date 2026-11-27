@@ -59,6 +59,14 @@
                         </div>
                     </div>
                     @include('stats.partials.investigator-chart')
+                    @include('stats.partials.unit-chart', [
+                        'heading' => 'Proposals per co-investigator by '.$groupLabel,
+                        'unitChart' => $coInvestigatorChart,
+                        'badge' => request()->routeIs('pp.stats.committed') ? 'Sent' : 'Granted',
+                        'note' => $groupLabel === 'unit'
+                            ? 'Proposals linked to multiple units count once per co-investigator in each unit.'
+                            : null,
+                    ])
                     <div class="grid grid-cols-1 items-start gap-6">
                         @foreach ($investigatorBudgetCharts ?? [] as $currency => $investigatorBudgetChart)
                             @include('stats.partials.unit-chart', [

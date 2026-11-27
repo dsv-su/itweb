@@ -34,6 +34,7 @@ class ProposalUnitStats
         $cofinancing = [];
         $agencies = [];
         $investigators = [];
+        $coInvestigators = [];
         $investigatorBudgets = [];
 
         foreach ($proposals as $proposal) {
@@ -54,7 +55,11 @@ class ProposalUnitStats
             $cofinancingAmount = (float) ($proposal->pp['cofinancing_needed'] ?? 0);
             $agency = trim((string) ($proposal->pp['funding_organization'] ?? '')) ?: 'Unknown funding agency';
             $investigator = trim((string) ($proposal->pp['principal_investigator'] ?? '')) ?: 'Unknown principal investigator';
+            $coInvestigatorNames = $proposal->coInvestigatorNames();
             foreach ($proposalUnits as $unit) {
+                foreach ($coInvestigatorNames as $name) {
+                    $coInvestigators[$unit][$name] = ($coInvestigators[$unit][$name] ?? 0) + 1;
+                }
                 $investigatorBudgets[$currency][$unit][$investigator] = ($investigatorBudgets[$currency][$unit][$investigator] ?? 0) + $amount;
                 $investigators[$unit][$investigator] = ($investigators[$unit][$investigator] ?? 0) + 1;
                 $agencies[$agency][$unit] = ($agencies[$agency][$unit] ?? 0) + 1;
@@ -84,11 +89,8 @@ class ProposalUnitStats
         }
 
         // Group investigators using the same distinct unit membership as other charts.
-        ksort($investigators, SORT_NATURAL | SORT_FLAG_CASE);
-        foreach ($investigators as $unit => $investigatorCounts) {
-            ksort($investigatorCounts, SORT_NATURAL | SORT_FLAG_CASE);
-            $investigators[$unit] = $investigatorCounts;
-        }
+        $investigators = $this->sortInvestigatorCounts($investigators);
+        $coInvestigators = $this->sortInvestigatorCounts($coInvestigators);
 
         // Align all currencies with the count chart so unit colors and rows stay consistent.
         ksort($investigatorBudgets);
@@ -100,6 +102,17 @@ class ProposalUnitStats
             $investigatorBudgets[$currency] = $aligned;
         }
 
-        return ['counts' => $counts, 'budgets' => $budgets, 'agencies' => $agencies, 'cofinancing' => $cofinancing, 'phd_years' => $phdYears, 'investigators' => $investigators, 'investigator_budgets' => $investigatorBudgets];
+        return ['counts' => $counts, 'budgets' => $budgets, 'agencies' => $agencies, 'cofinancing' => $cofinancing, 'phd_years' => $phdYears, 'investigators' => $investigators, 'investigator_budgets' => $investigatorBudgets, 'co_investigators' => $coInvestigators];
+    }
+
+    private function sortInvestigatorCounts(array $groups): array
+    {
+        ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
+        foreach ($groups as $group => $counts) {
+            ksort($counts, SORT_NATURAL | SORT_FLAG_CASE);
+            $groups[$group] = $counts;
+        }
+
+        return $groups;
     }
 }

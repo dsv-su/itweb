@@ -9,6 +9,7 @@ use App\Services\Budget\ReCalcBudget;
 use App\Services\Stats\BreakdownCharts;
 use App\Services\Stats\OverviewCharts;
 use App\Services\Stats\PrincipalInvestigatorCharts;
+use App\Services\Stats\ProposalOutcomeCharts;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Statamic\View\View;
@@ -49,6 +50,11 @@ class StatsController extends Controller
         $breakdown = $validated['breakdown'] ?? 'overview';
         $data = ['fromYear' => $fromYear, 'years' => $years, 'breadcrumb' => 'Stats'];
 
+        $download = ($validated['download'] ?? null) === 'xlsx';
+        if ($breakdown === 'overview' && ! $granted) {
+            $data += app(ProposalOutcomeCharts::class)->build($fromYear, $download);
+        }
+
         if ($breakdown !== 'overview') {
             // Sent breakdowns include subsequent grants, but not internal approvals.
             $states = $granted ? ['granted'] : ['sent', 'granted'];
@@ -62,21 +68,26 @@ class StatsController extends Controller
                 $template = 'stats.unavailable';
                 $data['breadcrumb'] = 'Stats are unavailable';
             } else {
-                $data['chart'] = app(OverviewCharts::class)->build($budget, $granted, ($validated['download'] ?? null) === 'xlsx');
+                $data['chart'] = app(OverviewCharts::class)->build($budget, $granted, $download);
             }
         }
 
         if ($breakdown !== 'overview') {
-            $data['investigatorChart'] = app(PrincipalInvestigatorCharts::class)->grouped($summary['investigators']);
-            $data['investigatorBudgetCharts'] = app(PrincipalInvestigatorCharts::class)->budgets($summary['investigator_budgets']);
+            $investigators = app(PrincipalInvestigatorCharts::class);
+            $data['investigatorChart'] = $investigators->grouped($summary['investigators']);
+            $data['coInvestigatorChart'] = $investigators->grouped($summary['co_investigators'], 'barChartCoInvestigatorsGrouped');
+            $data['investigatorBudgetCharts'] = $investigators->budgets($summary['investigator_budgets']);
         } elseif ($template !== 'stats.unavailable') {
             $investigators = app(PrincipalInvestigatorCharts::class);
             $data['investigatorChart'] = $investigators->build($fromYear, $granted);
             $data['coInvestigatorChart'] = $investigators->coInvestigators($fromYear, $granted);
         }
 
-        if (($validated['download'] ?? null) === 'xlsx') {
-            abort_if($template === 'stats.unavailable' || ($breakdown !== 'overview' && empty($data['counts'])), 404, 'No chart data available for this selection.');
+        $hasChartData = isset($data['pipelineChart'])
+            || ($template !== 'stats.unavailable' && ($breakdown === 'overview' || ! empty($data['counts'])));
+
+        if ($download) {
+            abort_unless($hasChartData, 404, 'No chart data available for this selection.');
 
             return Excel::download(
                 new StatsExport($data, $granted, $breakdown, $fromYear),
@@ -84,7 +95,7 @@ class StatsController extends Controller
             );
         }
 
-        $data['hasChartData'] = $template !== 'stats.unavailable' && ($breakdown === 'overview' || ! empty($data['counts']));
+        $data['hasChartData'] = $hasChartData;
 
         return (new View)->template($template)->layout('mylayout')->with($data);
     }

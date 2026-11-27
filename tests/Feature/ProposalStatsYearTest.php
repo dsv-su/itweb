@@ -62,6 +62,7 @@ class ProposalStatsYearTest extends TestCase
             ['2027-01-01', 'granted', [3]],
             ['2026-06-01', 'submitted', [3]],
             ['2026-06-01', 'final_approved', [3]],
+            ['2026-06-01', 'denied', [3]],
         ];
         foreach ($fixtures as $id => [$deadline, $state, $heads]) {
             DB::table('project_proposals')->insert([
@@ -72,6 +73,7 @@ class ProposalStatsYearTest extends TestCase
                     'principal_investigator' => $id === 3 ? ' ' : ($id === 1 ? 'Bob' : ' Alice '),
                     'research_area' => $id === 3 ? ' ' : ($id === 1 ? 'Information systems' : 'Computer science'),
                     'budget_dsv' => $id === 3 ? null : '100.50',
+                    'co_investigator_name' => $id === 1 ? [' Casey ', 'Casey', ' '] : [],
                     'budget_phd' => $id === 3 ? null : ($id === 1 ? '2.5' : '1.25'),
                     'cofinancing_needed' => $id === 3 ? null : '25.75',
                     'cofinanced_promised' => 999,
@@ -83,6 +85,19 @@ class ProposalStatsYearTest extends TestCase
         }
         // Duplicate dashboard entries must not duplicate a proposal's contribution.
         DB::table('dashboards')->insert(['request_id' => '0', 'state' => 'sent']);
+        $outcomes = app(\App\Services\Stats\ProposalOutcomeCharts::class)->build(2026, true);
+        $sheets = (new \App\Exports\StatsExport($outcomes, false, 'overview', 2026))->sheets();
+        $this->assertSame([
+            ['2025', 1, 0, 0],
+            ['2026', 3, 1, 1],
+            ['2027', 0, 0, 1],
+        ], $sheets[0]->array());
+        $this->assertSame([
+            ['Agency A', 0.0, 0, 1, 2],
+            ['Agency B', 100.0, 1, 1, 0],
+            ['Unknown funding agency', null, 0, 0, 1],
+        ], $sheets[1]->array());
+
         $investigators = app(\App\Services\Stats\PrincipalInvestigatorCharts::class);
         $this->assertSame(['Alice' => 2, 'Bob' => 1, 'Unknown principal investigator' => 1], $investigators->counts(2026, false));
         $this->assertSame(['Bob' => 1], $investigators->counts(2026, true));
@@ -92,6 +107,8 @@ class ProposalStatsYearTest extends TestCase
         $this->assertSame([2, 1, 1], $investigatorChart->get('datasets.0.data'));
         $this->assertSame(0, $investigatorChart->get('options.scales.y-left.ticks.precision'));
         $stats = new \App\Services\Budget\ProposalUnitStats();
+        $this->assertSame(['Alpha' => ['Casey' => 1]], $stats->summary(2026, ['sent', 'granted'])['co_investigators']);
+        $this->assertSame(['Information systems' => ['Casey' => 1]], $stats->summary(2026, ['granted'], 'research_area')['co_investigators']);
         $unitInvestigators = $stats->summary(2026, ['sent', 'granted'])['investigators'];
         $investigatorBudgets = $stats->summary(2026, ['sent', 'granted'])['investigator_budgets'];
         $this->assertSame([
@@ -188,7 +205,7 @@ class ProposalStatsYearTest extends TestCase
         ], $research['agencies']);
         $this->assertSame(['Information systems' => 1], $stats->summary(2026, ['granted'], 'research_area')['counts']);
         $this->assertSame([
-            'counts' => [], 'budgets' => [], 'agencies' => [], 'cofinancing' => [], 'phd_years' => [], 'investigators' => [], 'investigator_budgets' => [],
+            'counts' => [], 'budgets' => [], 'agencies' => [], 'cofinancing' => [], 'phd_years' => [], 'investigators' => [], 'investigator_budgets' => [], 'co_investigators' => [],
         ], $stats->summary(2024, ['sent', 'granted'], 'research_area'));
 
     }

@@ -11,6 +11,7 @@
             @include('stats.partials.heading', ['title' => 'Committed Proposals'])
 
             <div class="mt-8 space-y-8">
+                @include('stats.partials.outcome-charts')
                     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                         @include('stats.partials.unit-chart', [
                             'heading' => 'Proposals per research subject',
