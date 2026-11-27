@@ -9,43 +9,17 @@ use Livewire\WithPagination;
 
 class MyProjectProposalSearch extends Component
 {
-    use WithPagination;
-
-    public string $searchProposal = "";
-    public string $proposalStateFilter = "";
+    use FiltersProjectProposals, WithPagination;
 
     protected $listeners = [
         'pp-update' => '$refresh'
     ];
 
-    public function updatedSearchProposal(): void
-    {
-        $this->resetPage();
-    }
-
-    public function updatedProposalStateFilter(): void
-    {
-        $this->resetPage();
-    }
-
-    private function proposalStateGroups(): array
-    {
-        return [
-            'awaiting' => ['pending', 'submitted'],
-            'processing' => ['complete', 'head_approved', 'fo_approved'],
-            'returned' => ['head_returned', 'fo_returned', 'final_returned'],
-            'approved' => ['final_approved', 'sent'],
-            'granted' => ['granted'],
-            'denied' => ['head_denied', 'fo_denied', 'final_denied', 'denied'],
-        ];
-    }
-
     public function render()
     {
         $user = Auth::user();
         $search = trim($this->searchProposal);
-        $stateGroups = $this->proposalStateGroups();
-        $proposals = ProjectProposal::with('dashboard')
+        $query = ProjectProposal::with('dashboard')
             ->when($search === '', fn ($query) => $query->where('user_id', $user->id))
             //Exclude pending
             ->where('status_stage3', '!=', 'pending')
@@ -58,16 +32,11 @@ class MyProjectProposalSearch extends Component
                             $q2->whereRaw('LOWER(state) LIKE LOWER(?)', ["%{$search}%"]);
                     });
                 });
-            })
-            ->when(isset($stateGroups[$this->proposalStateFilter]), function($q) use ($stateGroups) {
-                $q->whereHas('dashboard', function($q2) use ($stateGroups) {
-                    $q2->whereIn('state', $stateGroups[$this->proposalStateFilter]);
-                });
-            })
+            });
+
+        $proposals = $this->filterProposals($query)
             ->orderBy('created_at', 'desc')
             ->paginate(10);
-
-
 
         return view('livewire.pp.my-project-proposal-search',
         ['proposals' => $proposals]);

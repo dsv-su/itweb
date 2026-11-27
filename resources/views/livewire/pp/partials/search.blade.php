@@ -1,92 +1,107 @@
-<div class="relative overflow-hidden rounded-2xl border border-susecondary bg-white dark:border-susecondary dark:bg-gray-800">
-    <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-5">
+@php
+    $fieldClass = 'block min-h-10 w-full rounded-lg border border-susecondary bg-gray-50 px-3 py-2 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-gray-700 dark:text-white dark:focus-visible:ring-blue-400';
+    $labelClass = 'mb-1 block text-sm font-semibold text-gray-900 dark:text-white';
+@endphp
 
-        <div class="w-full">
-            <form class="flex items-center gap-2 sm:gap-3" role="search" aria-label="Search proposals">
-                <div class="w-full">
-                    <!-- label for WCAG usability -->
-                    <label for="proposal-search" class="block text-sm font-semibold text-gray-900 dark:text-white">
-                        Search
-                    </label>
-
-                    <p id="proposal-search-hint" class="mt-1 text-sm text-gray-600 dark:text-neutral-300">
-                        {{ $searchHint ?? 'Type to filter the list of proposals.' }}
-                    </p>
-
-                    <div class="relative mt-2 w-full">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg aria-hidden="true" class="w-5 h-5 text-gray-500 dark:text-gray-300" fill="currentColor" viewBox="0 0 20 20"
-                                 xmlns="http://www.w3.org/2000/svg" focusable="false">
-                                <path fill-rule="evenodd"
-                                      d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                                      clip-rule="evenodd" />
-                            </svg>
-                        </div>
-
-                        <input
-                            wire:model.live="searchProposal"
-                            type="search"
-                            id="proposal-search"
-                            name="q"
-                            autocomplete="off"
-                            inputmode="search"
-                            aria-describedby="proposal-search-hint proposal-search-status"
-                            class="bg-gray-50 border border-susecondary text-gray-900 text-sm rounded-lg
-                     block w-full pl-10 p-2
-                     focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2
-                     dark:bg-gray-700 dark:border-susecondary dark:text-white dark:placeholder-gray-300
-                     dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-gray-800"
-                            placeholder="Search proposals"
-                        />
-                    </div>
-
-                    <!-- Optional: Live region for “X results”  -->
-                    <div id="proposal-search-status" class="sr-only" aria-live="polite" aria-atomic="true">
-
-                    </div>
-
-                    @php
-                        $proposalStateFilters = [
-                            '' => ['label' => 'All'],
-                            'awaiting' => ['label' => 'Awaiting'],
-                            'processing' => ['label' => 'Processing'],
-                            'returned' => ['label' => 'Returned'],
-                            'approved' => ['label' => 'Approved'],
-                            'granted' => ['label' => 'Granted'],
-                            'denied' => ['label' => 'Rejected'],
-                        ];
-
-                    @endphp
-
-                    <fieldset class="mt-5 border-t border-susecondary pt-4 dark:border-susecondary">
-                        <legend class="sr-only">
-                            Proposal state
-                        </legend>
-
-                        <div class="flex w-full flex-wrap justify-center gap-2" role="group" aria-label="Filter proposals by state">
-                            @foreach($proposalStateFilters as $filterValue => $filter)
-                                @php
-                                    $isActive = $proposalStateFilter === $filterValue;
-                                    $stateClasses = $isActive
-                                        ? 'border-blue-800 bg-blue-800 text-white dark:border-blue-400 dark:bg-blue-400 dark:text-gray-950'
-                                        : 'border-susecondary bg-white text-gray-600 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-800 dark:border-susecondary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700';
-                                @endphp
-
-                                <button
-                                    type="button"
-                                    wire:click="$set('proposalStateFilter', '{{ $filterValue }}')"
-                                    aria-pressed="{{ $isActive ? 'true' : 'false' }}"
-                                    class="{{ $stateClasses }} inline-flex min-h-10 min-w-24 items-center justify-center rounded-lg border px-3.5 py-2 text-xs font-semibold shadow-sm transition
-                                           focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2
-                                           dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-gray-800">
-                                    {{ $filter['label'] }}
-                                </button>
-                            @endforeach
-                        </div>
-                    </fieldset>
-                </div>
-            </form>
+<div class="rounded-2xl border border-susecondary bg-white p-4 shadow-sm sm:p-5 dark:bg-gray-800"
+      role="search" aria-label="Search proposals">
+    <div class="flex items-start justify-between gap-4">
+        <div>
+            <label for="proposal-search" class="{{ $labelClass }}">Search proposals</label>
+            <p id="proposal-search-hint" class="text-sm text-gray-600 dark:text-gray-300">
+                {{ $searchHint ?? 'Type to filter the list of proposals.' }}
+            </p>
         </div>
-
+        <button type="button" wire:click="clearProposalFilters"
+                class="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-blue-800 hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-blue-300 dark:hover:bg-gray-700">
+            Clear filters
+        </button>
     </div>
+
+    <input wire:model.live.debounce.300ms="searchProposal" type="search" id="proposal-search"
+           autocomplete="off" aria-describedby="proposal-search-hint" class="{{ $fieldClass }} mt-2">
+
+    <div class="mt-4 grid gap-4 border-t border-susecondary pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <label for="proposal-state" class="{{ $labelClass }}">Status</label>
+            <select wire:model.live="proposalStateFilter" id="proposal-state" class="{{ $fieldClass }}">
+                <option value="">All statuses</option>
+                <option value="awaiting">Awaiting</option>
+                <option value="processing">Processing</option>
+                <option value="returned">Returned</option>
+                <option value="approved">Approved</option>
+                <option value="granted">Granted</option>
+                <option value="denied">Rejected</option>
+            </select>
+        </div>
+        <div>
+            <label for="proposal-funding" class="{{ $labelClass }}">Funding organization</label>
+            <select wire:model.live="fundingOrganization" id="proposal-funding" class="{{ $fieldClass }}">
+                <option value="">All organizations</option>
+                @foreach ($this->fundingOrganizations as $organization)
+                    <option value="{{ $organization }}">{{ $organization }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="proposal-research-subject" class="{{ $labelClass }}">Research subject</label>
+            <select wire:model.live="researchSubject" id="proposal-research-subject" class="{{ $fieldClass }}">
+                <option value="">All research subjects</option>
+                @foreach ($this->researchSubjects as $subject)
+                    <option value="{{ $subject }}">{{ $subject }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="proposal-coordinator" class="{{ $labelClass }}">Coordinator</label>
+            <select wire:model.live="coordinator" id="proposal-coordinator" class="{{ $fieldClass }}">
+                <option value="">All coordinators</option>
+                <option value="yes">DSV coordinating</option>
+                <option value="no">Other coordinator</option>
+            </select>
+        </div>
+        <div>
+            <label for="proposal-project-type" class="{{ $labelClass }}">Project type</label>
+            <select wire:model.live="projectType" id="proposal-project-type" class="{{ $fieldClass }}">
+                <option value="">All projects</option>
+                <option value="eu">EU project</option>
+                <option value="wallenberg">Wallenberg project</option>
+            </select>
+        </div>
+        <div>
+            <label for="proposal-currency" class="{{ $labelClass }}">Currency</label>
+            <select wire:model.live="currency" id="proposal-currency" class="{{ $fieldClass }}">
+                <option value="">All currencies</option>
+                <option value="sek">SEK</option>
+                <option value="usd">USD ($)</option>
+                <option value="eur">EUR (€)</option>
+            </select>
+        </div>
+        <div>
+            <label for="proposal-created-from" class="{{ $labelClass }}">Created from</label>
+            <input wire:model.change="createdFrom" type="text" id="proposal-created-from" class="{{ $fieldClass }}"
+                   data-proposal-datepicker placeholder="yyyy-mm-dd" maxlength="10" autocomplete="off"
+                   x-data x-on:change-date.camel="if ($el.value !== $wire.createdFrom) $el.dispatchEvent(new Event('change', { bubbles: true }))"
+                   x-effect="if (!$wire.createdFrom) $nextTick(() => { if (!$el.value) $el.datepicker?.update() })"
+                   aria-describedby="proposal-date-format proposal-date-errors">
+        </div>
+        <div>
+            <label for="proposal-created-to" class="{{ $labelClass }}">Created through</label>
+            <input wire:model.change="createdTo" type="text" id="proposal-created-to" class="{{ $fieldClass }}"
+                   data-proposal-datepicker placeholder="yyyy-mm-dd" maxlength="10" autocomplete="off"
+                   x-data x-on:change-date.camel="if ($el.value !== $wire.createdTo) $el.dispatchEvent(new Event('change', { bubbles: true }))"
+                   x-effect="if (!$wire.createdTo) $nextTick(() => { if (!$el.value) $el.datepicker?.update() })"
+                   aria-describedby="proposal-date-format proposal-date-errors">
+        </div>
+    </div>
+
+    <div id="proposal-date-errors" aria-live="polite">
+        @foreach ($this->proposalDateErrors as $error)
+            <p class="mt-2 text-sm text-red-700 dark:text-red-300">{{ $error }}</p>
+        @endforeach
+    </div>
+
+    <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" role="status">
+        {{ $proposals->total() }} {{ Str::plural('proposal', $proposals->total()) }}
+    </p>
 </div>

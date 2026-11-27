@@ -10,10 +10,8 @@ use Livewire\WithPagination;
 
 class AllProjectProposalSearch extends Component
 {
-    use WithPagination;
+    use FiltersProjectProposals, WithPagination;
 
-    public string $searchProposal = "";
-    public string $proposalStateFilter = "";
     public $review = false;
     public $resume = false;
     public bool $hideDenied = false;
@@ -28,44 +26,18 @@ class AllProjectProposalSearch extends Component
         $this->hideDenied = !$this->hideDenied;
     }
 
-    public function updatedSearchProposal(): void
-    {
-        $this->resetPage();
-    }
-
-    public function updatedProposalStateFilter(): void
-    {
-        $this->resetPage();
-    }
-
-    private function proposalStateGroups(): array
-    {
-        return [
-            'awaiting' => ['pending', 'submitted'],
-            'processing' => ['complete', 'head_approved', 'fo_approved'],
-            'returned' => ['head_returned', 'fo_returned', 'final_returned'],
-            'approved' => ['final_approved', 'sent'],
-            'granted' => ['granted'],
-            'denied' => ['head_denied', 'fo_denied', 'final_denied', 'denied'],
-        ];
-    }
-
     public function fetchProposals()
     {
-        $stateGroups = $this->proposalStateGroups();
         $search = trim($this->searchProposal);
 
-        return ProjectProposal::with('dashboard')
+        $query = ProjectProposal::with('dashboard')
             ->where('status_stage3', '!=', 'pending')
             ->when($search !== '', fn ($query) => $query->matchingProposalText($search))
             ->when($this->hideDenied, function($query) {
                 $query->where('pp->status', '!=', 'denied');
-            })
-            ->when(isset($stateGroups[$this->proposalStateFilter]), function($query) use ($stateGroups) {
-                $query->whereHas('dashboard', function($query) use ($stateGroups) {
-                    $query->whereIn('state', $stateGroups[$this->proposalStateFilter]);
-                });
-            })
+            });
+
+        return $this->filterProposals($query)
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
