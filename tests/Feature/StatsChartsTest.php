@@ -49,12 +49,13 @@ class StatsChartsTest extends TestCase
         $committed = $builder->build($budget, false);
         $granted = $builder->build($budget, true);
 
-        $this->assertCount(6, $committed);
+        $this->assertCount(4, $committed);
         $this->assertCount(8, $granted);
         $this->assertSame(['Computer science', 'Information systems'], $committed['researchsubject_preapproved']->get('labels'));
         $this->assertSame([3, 0], $committed['researchsubject_preapproved']->get('datasets.0.data'));
-        $this->assertSame([100, 0], $committed['researchsubject_commited_sek']->get('datasets.0.data'));
-        $this->assertSame([0, 0], $committed['researchsubject_commited_eur']->get('datasets.0.data'));
+        $datasets = $committed['researchsubject_committed_budget']->get('datasets');
+        $this->assertSame(['SEK', 'EUR', 'USD'], array_column($datasets, 'label'));
+        $this->assertSame([[100, 0], [0, 0], [0, 0]], array_column($datasets, 'data'));
         $this->assertSame([60, 0], $granted['researchsubject_granted_sek']->get('datasets.0.data'));
         $this->assertSame([20, 0], $granted['researchsubject_promised_sek']->get('datasets.0.data'));
         $this->assertSame([1.5, 0], $granted['researchsubject_phd']->get('datasets.0.data'));
@@ -65,8 +66,8 @@ class StatsChartsTest extends TestCase
     {
         $summary = [
             'counts' => ['Alpha' => 2, 'Beta' => 1],
-            'budgets' => ['SEK' => ['Alpha' => 100.0, 'Beta' => 0.0]],
-            'cofinancing' => ['SEK' => ['Alpha' => 20.0, 'Beta' => 0.0]],
+            'budgets' => ['SEK' => ['Alpha' => 100.0, 'Beta' => 0.0], 'EUR' => ['Beta' => 10.0, 'Alpha' => 0.0]],
+            'cofinancing' => ['SEK' => ['Alpha' => 20.0, 'Beta' => 0.0], 'EUR' => ['Beta' => 5.0, 'Alpha' => 0.0]],
             'phd_years' => ['Alpha' => 1.5, 'Beta' => 0.0],
             'agencies' => ['Agency' => ['Alpha' => 2, 'Beta' => 1]],
         ];
@@ -76,8 +77,16 @@ class StatsChartsTest extends TestCase
             $this->assertSame('Submitted proposals per '.$label, $charts['title']);
             $this->assertSame([2, 1], $charts['chart']->get('datasets.0.data'));
             $this->assertSame(0, $charts['chart']->get('options.scales.y-left.ticks.precision'));
-            $this->assertSame([100.0, 0.0], $charts['budgetCharts']['SEK']->get('datasets.0.data'));
-            $this->assertSame([20.0, 0.0], $charts['cofinancingCharts']['SEK']->get('datasets.0.data'));
+            $budget = $charts['budgetCharts']['SEK / EUR'];
+            $cofinancing = $charts['cofinancingCharts']['SEK / EUR'];
+            $this->assertSame([100.0, 0.0], $budget->get('datasets.0.data'));
+            $this->assertSame([20.0, 0.0], $cofinancing->get('datasets.0.data'));
+            $this->assertCount(1, $charts['budgetCharts']);
+            $this->assertCount(1, $charts['cofinancingCharts']);
+            $this->assertSame(['Alpha', 'Beta'], $budget->get('labels'));
+            $this->assertSame('EUR', $budget->get('datasets.1.label'));
+            $this->assertSame([0.0, 10.0], $budget->get('datasets.1.data'));
+            $this->assertSame([0.0, 5.0], $cofinancing->get('datasets.1.data'));
             $this->assertSame([1.5, 0.0], $charts['phdChart']->get('datasets.0.data'));
             $this->assertSame(['Alpha', 'Beta'], $charts['agencyChart']->get('labels'));
             $this->assertSame([2, 1], $charts['agencyChart']->get('datasets.0.data'));

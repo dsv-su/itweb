@@ -43,21 +43,45 @@ class StatsController extends Controller
         $validated = $request->validate([
             'download' => ['nullable', 'in:xlsx'],
             'year' => ['nullable', 'integer', 'between:1000,9999'],
-            'breakdown' => ['nullable', 'in:overview,unit,research_area'],
+            'breakdown' => ['nullable', 'in:overview,unit,research_area,budget'],
         ]);
+        $breakdown = $validated['breakdown'] ?? 'overview';
+        $user = $request->user();
+        $canViewBudgetSummary = $user && ($user->isSuperAdmin() || $user->isVice());
+        abort_if($breakdown === 'budget' && ! $canViewBudgetSummary, 403);
+
         $fromYear = (int) ($validated['year'] ?? now()->year);
         $years = $this->availableYears($fromYear);
-        $breakdown = $validated['breakdown'] ?? 'overview';
-        $data = ['fromYear' => $fromYear, 'years' => $years, 'breadcrumb' => 'Stats'];
+        $data = [
+            'fromYear' => $fromYear,
+            'years' => $years,
+            'breadcrumb' => 'Stats',
+            'canViewBudgetSummary' => $canViewBudgetSummary,
+        ];
 
         $download = ($validated['download'] ?? null) === 'xlsx';
+        $states = $granted ? ['granted'] : ['sent', 'granted'];
+
+        if ($breakdown === 'budget') {
+            abort_if($download, 404, 'No chart data available for this selection.');
+
+            $summary = app(ProposalUnitStats::class)->summary($fromYear, $states);
+
+            return (new View)->template('stats.proposal_budgets')->layout('mylayout')->with($data + [
+                'title' => 'Budget summary',
+                'totals' => $summary['budget_totals'],
+                'units' => array_keys($summary['counts']),
+                'unitBudgets' => $summary['budgets'],
+                'granted' => $granted,
+            ]);
+        }
+
         if ($breakdown === 'overview' && ! $granted) {
             $data += app(ProposalOutcomeCharts::class)->build($fromYear, $download);
         }
 
         if ($breakdown !== 'overview') {
             // Sent breakdowns include subsequent grants, but not internal approvals.
-            $states = $granted ? ['granted'] : ['sent', 'granted'];
             $summary = app(ProposalUnitStats::class)->summary($fromYear, $states, $breakdown);
             $data += app(BreakdownCharts::class)->build($summary, $granted, $breakdown);
             $template = 'stats.proposal_units';

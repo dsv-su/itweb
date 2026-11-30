@@ -20,17 +20,15 @@ class StatsExport implements WithMultipleSheets
                 }
             } else {
                 $charts['Proposals by subject'] = $overview['researchsubject_preapproved'];
-                foreach (['sek', 'eur', 'usd'] as $currency) {
-                    $charts['Committed budget '.strtoupper($currency)] = $overview['researchsubject_commited_'.$currency];
-                }
+                $charts['Committed budget'] = $overview['researchsubject_committed_budget'];
                 $charts['PhD years'] = $overview['researchsubject_phd'];
                 $charts['Funding agency'] = $overview['agency'];
             }
         } elseif ($this->breakdown !== 'overview') {
             $charts['Proposals by group'] = $this->data['chart'];
-            foreach (['budgetCharts' => 'Requested budget ', 'cofinancingCharts' => 'Cofinancing '] as $key => $prefix) {
-                foreach ($this->data[$key] as $currency => $chart) {
-                    $charts[$prefix.strtoupper($currency)] = $chart;
+            foreach (['budgetCharts' => 'Requested budget', 'cofinancingCharts' => 'Cofinancing promised'] as $key => $title) {
+                foreach ($this->data[$key] as $chart) {
+                    $charts[$title] = $chart;
                 }
             }
             $charts['PhD years'] = $this->data['phdChart'];

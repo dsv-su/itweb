@@ -26,7 +26,7 @@
                                 'heading' => 'Requested budget',
                                 'unitChart' => $budgetChart,
                                 'badge' => $currency,
-                                'note' => null,
+                                'note' => 'Amounts are shown in their original currencies.',
                             ])
                         @endforeach
                     </div>
@@ -36,7 +36,7 @@
                                 'heading' => 'Cofinancing promised',
                                 'unitChart' => $cofinancingChart,
                                 'badge' => $currency,
-                                'note' => null,
+                                'note' => 'Amounts are shown in their original currencies.',
                             ])
                         @endforeach
                     </div>

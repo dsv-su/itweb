@@ -20,16 +20,12 @@
                             'note' => null,
                         ])
                     </div>
-                    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-                        @foreach (['sek', 'eur', 'usd'] as $currency)
-                            @include('stats.partials.unit-chart', [
-                                'heading' => 'Committed budget',
-                                'unitChart' => $chart['researchsubject_commited_'.$currency],
-                                'badge' => strtoupper($currency),
-                                'note' => null,
-                            ])
-                        @endforeach
-                    </div>
+                    @include('stats.partials.unit-chart', [
+                        'heading' => 'Committed budget',
+                        'unitChart' => $chart['researchsubject_committed_budget'],
+                        'badge' => 'SEK / EUR / USD',
+                        'note' => 'Amounts are shown in their original currencies.',
+                    ])
                     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                         @include('stats.partials.unit-chart', [
                             'heading' => 'PhD years',

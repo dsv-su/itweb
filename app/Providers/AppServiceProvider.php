@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Statamic\WarmableUrls;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Statamic\StaticCaching\WarmableUrls as StatamicWarmableUrls;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -12,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(StatamicWarmableUrls::class, WarmableUrls::class);
     }
 
     /**

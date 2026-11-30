@@ -15,9 +15,8 @@ class BreakdownCharts
         // ProposalUnitStats supplies totals already filtered by year/state and grouped
         $groupLabel = $breakdown === 'research_area' ? 'research subject' : 'unit';
         $counts = $summary['counts'];
-        // Monetary amounts in separate charts for each currency
-        $budgetCharts = $this->currencyCharts($summary['budgets'], 'barChartUnitBudget', 'Requested budget', 'rgba(22, 163, 74, 1)');
-        $cofinancingCharts = $this->currencyCharts($summary['cofinancing'], 'barChartUnitCofinancing', 'Cofinancing promised', 'rgba(147, 51, 234, 1)');
+        $budgetCharts = $this->currencyCharts($summary['budgets'], 'barChartUnitBudget', array_keys($counts));
+        $cofinancingCharts = $this->currencyCharts($summary['cofinancing'], 'barChartUnitCofinancing', array_keys($counts));
         $phdChart = $this->charts->bar(
             'barChartUnitPhdYears',
             array_keys($summary['phd_years']),
@@ -36,20 +35,18 @@ class BreakdownCharts
         return compact('counts', 'title', 'groupLabel', 'description', 'chart', 'budgetCharts', 'cofinancingCharts', 'phdChart', 'agencyChart');
     }
 
-    private function currencyCharts(array $currencies, string $name, string $label, string $color): array
+    private function currencyCharts(array $currencies, string $name, array $labels): array
     {
-        $charts = [];
-        foreach ($currencies as $currency => $amounts) {
-            $charts[$currency] = $this->charts->bar(
-                $name.$currency,
-                array_keys($amounts),
-                $label.' ('.$currency.')',
-                array_values($amounts),
-                $color
-            )->options(['scales' => ['y-left' => ['beginAtZero' => true]]]);
+        if ($currencies === []) {
+            return [];
         }
 
-        return $charts;
+        $values = array_map(
+            fn (array $amounts) => array_map(fn ($group) => $amounts[$group] ?? 0, $labels),
+            $currencies
+        );
+
+        return [implode(' / ', array_keys($currencies)) => $this->charts->currencyBar($name, $labels, $values)];
     }
 
     private function agencyChart(array $agencies, array $labels): Builder

@@ -23,6 +23,16 @@ class OverviewCharts
             $charts[$key] = $this->charts->bar($name, $labels, $label, $values, $color);
         }
 
+        if (! $granted) {
+            $currencies = [];
+            foreach (['SEK', 'EUR', 'USD'] as $currency) {
+                $field = 'budget_'.strtolower($currency);
+                $currencies[$currency] = array_values(array_map(fn ($area) => $area[$field] ?? 0, $areas));
+            }
+
+            $charts['researchsubject_committed_budget'] = $this->charts->currencyBar('barChartCommittedBudget', $labels, $currencies);
+        }
+
         // Agency totals use their own labels
         $agencies = $budget->funding_org ?? [];
         $charts['agency'] = $this->charts->bar(
@@ -41,9 +51,6 @@ class OverviewCharts
     {
         return [
             'researchsubject_preapproved' => ['barChartPreapproved', 'preapproved', 'PreApproved', 'rgba(0, 123, 255, 1)'],
-            'researchsubject_commited_sek' => ['barChartCommited_sek', 'budget_sek', 'Commited budget (SEK)', 'rgba(0, 255, 0, 1)'],
-            'researchsubject_commited_eur' => ['barChartCommited_eur', 'budget_eur', 'Commited budget (EUR)', 'rgba(0, 255, 0, 1)'],
-            'researchsubject_commited_usd' => ['barChartCommited_usd', 'budget_usd', 'Commited budget (USD)', 'rgba(0, 255, 0, 1)'],
             'researchsubject_phd' => ['barChartPhD', 'phd', 'PhD years', 'rgba(0, 123, 255, 1)'],
         ];
     }

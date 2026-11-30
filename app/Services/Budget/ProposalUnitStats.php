@@ -31,6 +31,7 @@ class ProposalUnitStats
         $counts = [];
         $phdYears = [];
         $budgets = [];
+        $budgetTotals = [];
         $cofinancing = [];
         $agencies = [];
         $investigators = [];
@@ -53,6 +54,18 @@ class ProposalUnitStats
             $currency = strtoupper($proposal->pp['currency'] ?? 'sek');
             $amount = (float) ($proposal->pp['budget_dsv'] ?? 0);
             $cofinancingAmount = (float) ($proposal->pp['cofinancing_needed'] ?? 0);
+            $budgetTotals[$currency] ??= [
+                'project' => 0.0,
+                'dsv' => 0.0,
+                'cofinancing_needed' => 0.0,
+                'granted' => 0.0,
+                'cofinanced_promised' => 0.0,
+            ];
+            $budgetTotals[$currency]['project'] += (float) ($proposal->pp['budget_project'] ?? 0);
+            $budgetTotals[$currency]['dsv'] += $amount;
+            $budgetTotals[$currency]['cofinancing_needed'] += $cofinancingAmount;
+            $budgetTotals[$currency]['granted'] += (float) ($proposal->pp['granted'] ?? 0);
+            $budgetTotals[$currency]['cofinanced_promised'] += (float) ($proposal->pp['cofinanced_promised'] ?? 0);
             $agency = trim((string) ($proposal->pp['funding_organization'] ?? '')) ?: 'Unknown funding agency';
             $investigator = trim((string) ($proposal->pp['principal_investigator'] ?? '')) ?: 'Unknown principal investigator';
             $coInvestigatorNames = $proposal->coInvestigatorNames();
@@ -74,6 +87,7 @@ class ProposalUnitStats
         $phdYears = array_replace(array_fill_keys(array_keys($counts), 0.0), $phdYears);
 
         ksort($budgets);
+        ksort($budgetTotals);
         foreach ($budgets as $currency => $amounts) {
             $budgets[$currency] = array_replace(array_fill_keys(array_keys($counts), 0.0), $amounts);
         }
@@ -102,7 +116,7 @@ class ProposalUnitStats
             $investigatorBudgets[$currency] = $aligned;
         }
 
-        return ['counts' => $counts, 'budgets' => $budgets, 'agencies' => $agencies, 'cofinancing' => $cofinancing, 'phd_years' => $phdYears, 'investigators' => $investigators, 'investigator_budgets' => $investigatorBudgets, 'co_investigators' => $coInvestigators];
+        return ['counts' => $counts, 'budgets' => $budgets, 'budget_totals' => $budgetTotals, 'agencies' => $agencies, 'cofinancing' => $cofinancing, 'phd_years' => $phdYears, 'investigators' => $investigators, 'investigator_budgets' => $investigatorBudgets, 'co_investigators' => $coInvestigators];
     }
 
     private function sortInvestigatorCounts(array $groups): array

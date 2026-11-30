@@ -28,4 +28,27 @@ class StatsChartFactory
                 ],
             ]);
     }
+
+    public function currencyBar(string $name, array $labels, array $currencies): Builder
+    {
+        $colors = ['SEK' => '#16803c', 'EUR' => '#2563eb', 'USD' => '#9333ea'];
+        $datasets = [];
+        foreach ($currencies as $currency => $values) {
+            $hue = fmod(count($datasets) * 137.508, 360);
+            $datasets[] = [
+                'label' => $currency,
+                'data' => $values,
+                'backgroundColor' => $colors[$currency] ?? "hsl($hue, 65%, 50%)",
+                'yAxisID' => 'y-left',
+            ];
+        }
+
+        return Chartjs::build()
+            ->name($name)
+            ->type('bar')
+            ->size(['width' => 400, 'height' => 200])
+            ->labels($labels)
+            ->datasets($datasets)
+            ->options(['scales' => ['y-left' => ['beginAtZero' => true]]]);
+    }
 }
