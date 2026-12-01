@@ -26,6 +26,28 @@ class StatsController extends Controller
         return $this->show($request, true);
     }
 
+    public function budget(Request $request, ProposalUnitStats $stats)
+    {
+        abort_unless($this->canViewBudgetSummary($request), 403);
+
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'between:1000,9999'],
+        ]);
+        $fromYear = (int) ($validated['year'] ?? now()->year);
+        $committed = $stats->summary($fromYear, ['sent', 'granted']);
+        $granted = $stats->summary($fromYear, ['granted']);
+
+        return (new View)->template('stats.proposal_budgets')->layout('mylayout')->with([
+            'fromYear' => $fromYear,
+            'years' => $this->availableYears($fromYear),
+            'breadcrumb' => 'Stats',
+            'canViewBudgetSummary' => true,
+            'title' => 'Budget summary',
+            'committed' => $committed,
+            'granted' => $granted,
+        ]);
+    }
+
     public function recalcBudget(bool $redirect = true)
     {
         $calc = new ReCalcBudget;
@@ -46,11 +68,15 @@ class StatsController extends Controller
             'breakdown' => ['nullable', 'in:overview,unit,research_area,budget'],
         ]);
         $breakdown = $validated['breakdown'] ?? 'overview';
-        $user = $request->user();
-        $canViewBudgetSummary = $user && ($user->isSuperAdmin() || $user->isVice());
-        abort_if($breakdown === 'budget' && ! $canViewBudgetSummary, 403);
-
+        $canViewBudgetSummary = $this->canViewBudgetSummary($request);
         $fromYear = (int) ($validated['year'] ?? now()->year);
+        if ($breakdown === 'budget') {
+            abort_unless($canViewBudgetSummary, 403);
+            abort_if(($validated['download'] ?? null) === 'xlsx', 404, 'No chart data available for this selection.');
+
+            return redirect()->route('pp.stats.budget', ['year' => $fromYear]);
+        }
+
         $years = $this->availableYears($fromYear);
         $data = [
             'fromYear' => $fromYear,
@@ -61,20 +87,6 @@ class StatsController extends Controller
 
         $download = ($validated['download'] ?? null) === 'xlsx';
         $states = $granted ? ['granted'] : ['sent', 'granted'];
-
-        if ($breakdown === 'budget') {
-            abort_if($download, 404, 'No chart data available for this selection.');
-
-            $summary = app(ProposalUnitStats::class)->summary($fromYear, $states);
-
-            return (new View)->template('stats.proposal_budgets')->layout('mylayout')->with($data + [
-                'title' => 'Budget summary',
-                'totals' => $summary['budget_totals'],
-                'units' => array_keys($summary['counts']),
-                'unitBudgets' => $summary['budgets'],
-                'granted' => $granted,
-            ]);
-        }
 
         if ($breakdown === 'overview' && ! $granted) {
             $data += app(ProposalOutcomeCharts::class)->build($fromYear, $download);
@@ -122,6 +134,13 @@ class StatsController extends Controller
         $data['hasChartData'] = $hasChartData;
 
         return (new View)->template($template)->layout('mylayout')->with($data);
+    }
+
+    private function canViewBudgetSummary(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user && ($user->isSuperAdmin() || $user->isVice());
     }
 
     private function availableYears(int $selectedYear): array

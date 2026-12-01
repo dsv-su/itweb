@@ -1,6 +1,8 @@
 <form method="GET" action="{{ url()->current() }}"
       class="flex flex-wrap items-center gap-3 pb-3 md:ml-auto">
-    <input type="hidden" name="breakdown" value="{{ request('breakdown', 'overview') }}">
+    @unless (request()->routeIs('pp.stats.budget'))
+        <input type="hidden" name="breakdown" value="{{ request('breakdown', 'overview') }}">
+    @endunless
     <label for="stats-year" class="text-sm font-medium text-gray-700 dark:text-gray-200">Year</label>
     <select id="stats-year" name="year" onchange="this.form.requestSubmit()"
             class="rounded-md border-gray-300 bg-white text-sm text-gray-900 focus:border-green-600 focus:ring-green-600 dark:border-gray-600 dark:bg-gray-900 dark:text-white">

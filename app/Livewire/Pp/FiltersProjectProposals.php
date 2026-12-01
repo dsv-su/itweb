@@ -7,17 +7,27 @@ use App\Models\ResearchArea;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Session;
 
 trait FiltersProjectProposals
 {
+    #[Session]
     public string $searchProposal = '';
+    #[Session]
     public string $proposalStateFilter = '';
+    #[Session]
     public string $fundingOrganization = '';
+    #[Session]
     public string $researchSubject = '';
+    #[Session]
     public string $coordinator = '';
+    #[Session]
     public string $projectType = '';
+    #[Session]
     public string $currency = '';
+    #[Session]
     public string $createdFrom = '';
+    #[Session]
     public string $createdTo = '';
 
     private const STATE_GROUPS = [
