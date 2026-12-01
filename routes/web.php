@@ -213,6 +213,7 @@ Route::prefix('projectproposals')
     Route::prefix('stats')->name('stats.')->group(function () {
         Route::get('committed', [\App\Http\Controllers\StatsController::class, 'preapproved'])->name('committed');
         Route::get('approved', [\App\Http\Controllers\StatsController::class, 'approved'])->name('approved');
+        Route::get('comparison', [\App\Http\Controllers\StatsController::class, 'comparison'])->name('comparison');
         Route::get('budget', [\App\Http\Controllers\StatsController::class, 'budget'])->name('budget');
         Route::get('recalc', [\App\Http\Controllers\StatsController::class, 'recalcBudget'])->name('recalc');
     });

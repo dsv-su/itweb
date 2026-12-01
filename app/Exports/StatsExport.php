@@ -10,6 +10,19 @@ class StatsExport implements WithMultipleSheets
 
     public function sheets(): array
     {
+        if ($this->breakdown === 'comparison') {
+            $context = 'Submission deadlines in '.$this->year.' | Committed includes sent and granted proposals';
+            $sheets = [];
+            foreach ($this->data['comparisonCharts'] as $title => $chart) {
+                $sheetContext = $title === 'DSV units'
+                    ? $context.' | Proposals may appear in multiple units'
+                    : $context;
+                $sheets[] = new StatsChartSheet($title, $chart, $sheetContext, count($sheets) + 1);
+            }
+
+            return $sheets;
+        }
+
         $charts = [];
         if ($this->breakdown === 'overview' && isset($this->data['chart'])) {
             $overview = $this->data['chart'];

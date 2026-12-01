@@ -15,6 +15,13 @@
                        border border-gray-200 rounded-t-lg dark:bg-neutral-700 dark:border-neutral-700">
                     Granted [{{$fromYear}}]
                 </a>
+                <a href="{{ route('pp.stats.comparison', ['year' => $fromYear]) }}"
+                   @if (request()->routeIs('pp.stats.comparison')) aria-current="page" @endif
+                   class="{{ request()->routeIs('pp.stats.comparison') ? 'text-blue-600 border-b-transparent' : 'text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-neutral-300' }}
+                       -mb-px py-3 px-4 inline-flex items-center bg-gray-50 text-sm font-medium text-center
+                       border border-gray-200 rounded-t-lg dark:bg-neutral-700 dark:border-neutral-700">
+                    Committed &amp; Granted
+                </a>
                 @if ($canViewBudgetSummary)
                     <a href="{{ route('pp.stats.budget', ['year' => $fromYear]) }}"
                        @if (request()->routeIs('pp.stats.budget')) aria-current="page" @endif
@@ -33,9 +40,9 @@
             </nav>
             @include('stats.partials.controls')
         </div>
-        @unless (request()->routeIs('pp.stats.budget'))
+        @if (request()->routeIs('pp.stats.committed', 'pp.stats.approved'))
             @include('stats.partials.subtabs')
-        @endunless
+        @endif
     </div>
 </section>
 

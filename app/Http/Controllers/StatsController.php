@@ -10,6 +10,7 @@ use App\Services\Stats\BreakdownCharts;
 use App\Services\Stats\OverviewCharts;
 use App\Services\Stats\PrincipalInvestigatorCharts;
 use App\Services\Stats\ProposalOutcomeCharts;
+use App\Services\Stats\StatsChartFactory;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Statamic\View\View;
@@ -24,6 +25,57 @@ class StatsController extends Controller
     public function approved(Request $request)
     {
         return $this->show($request, true);
+    }
+
+    public function comparison(Request $request, ProposalUnitStats $stats, PrincipalInvestigatorCharts $investigators, StatsChartFactory $charts)
+    {
+        $validated = $request->validate([
+            'download' => ['nullable', 'in:xlsx'],
+            'year' => ['nullable', 'integer', 'between:1000,9999'],
+        ]);
+        $fromYear = (int) ($validated['year'] ?? now()->year);
+        $committed = ['sent', 'granted'];
+        $granted = ['granted'];
+        $committedInvestigators = $investigators->counts($fromYear, false);
+        $comparisonCharts = [];
+        if ($committedInvestigators !== []) {
+            $comparisonCharts = [
+                'Principal investigators' => $charts->proposalComparison(
+                    'comparisonInvestigators',
+                    $committedInvestigators,
+                    $investigators->counts($fromYear, true),
+                ),
+                'Research subjects' => $charts->proposalComparison(
+                    'comparisonResearchSubjects',
+                    $stats->summary($fromYear, $committed, 'research_area')['counts'],
+                    $stats->summary($fromYear, $granted, 'research_area')['counts'],
+                ),
+                'DSV units' => $charts->proposalComparison(
+                    'comparisonUnits',
+                    $stats->counts($fromYear, $committed),
+                    $stats->counts($fromYear, $granted),
+                ),
+            ];
+        }
+
+        if (($validated['download'] ?? null) === 'xlsx') {
+            abort_unless($comparisonCharts !== [], 404, 'No chart data available for this selection.');
+
+            return Excel::download(
+                new StatsExport(['comparisonCharts' => $comparisonCharts], false, 'comparison', $fromYear),
+                'proposal-stats-committed-and-granted-'.$fromYear.'.xlsx'
+            );
+        }
+
+        return (new View)->template('stats.proposal_comparison')->layout('mylayout')->with([
+            'fromYear' => $fromYear,
+            'years' => $this->availableYears($fromYear),
+            'breadcrumb' => 'Stats',
+            'canViewBudgetSummary' => $this->canViewBudgetSummary($request),
+            'title' => 'Committed & Granted',
+            'hasChartData' => $comparisonCharts !== [],
+            'comparisonCharts' => $comparisonCharts,
+        ]);
     }
 
     public function budget(Request $request, ProposalUnitStats $stats)
