@@ -23,14 +23,23 @@ class OverviewCharts
             $charts[$key] = $this->charts->bar($name, $labels, $label, $values, $color);
         }
 
-        if (! $granted) {
+        $currencyCharts = $granted
+            ? [
+                'researchsubject_granted' => ['barChartGranted', 'granted', ['SEK', 'EUR', 'USD']],
+                'researchsubject_promised' => ['barChartPromised', 'cofinancing_promised', ['SEK', 'EUR', 'USD']],
+            ]
+            : [
+                'researchsubject_committed_budget' => ['barChartCommittedBudget', 'budget', ['SEK', 'EUR', 'USD']],
+            ];
+
+        foreach ($currencyCharts as $key => [$name, $fieldPrefix, $currencyCodes]) {
             $currencies = [];
-            foreach (['SEK', 'EUR', 'USD'] as $currency) {
-                $field = 'budget_'.strtolower($currency);
+            foreach ($currencyCodes as $currency) {
+                $field = $fieldPrefix.'_'.strtolower($currency);
                 $currencies[$currency] = array_values(array_map(fn ($area) => $area[$field] ?? 0, $areas));
             }
 
-            $charts['researchsubject_committed_budget'] = $this->charts->currencyBar('barChartCommittedBudget', $labels, $currencies);
+            $charts[$key] = $this->charts->currencyBar($name, $labels, $currencies);
         }
 
         // Agency totals use their own labels
