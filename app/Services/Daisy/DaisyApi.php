@@ -82,6 +82,23 @@ class DaisyApi
         return $this->getJson($path, associative: true) ?? [];
     }
 
+    public function getDaisyEmployeeUnitName(string $userid): ?string
+    {
+        $path = 'employee/username/' . rawurlencode($userid);
+        $employee = $this->getJson($path);
+
+        foreach ($employee->departments ?? [] as $department) {
+            foreach ($department->units ?? [] as $unit) {
+                $name = $unit->name ?? null;
+                if (is_string($name) && $name !== '') {
+                    return $name;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private function getJson(string $path, bool $associative = false): array|object|null
     {
         try {

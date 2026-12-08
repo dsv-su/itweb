@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \App\Http\Middleware\EnsureTravelEnabled::class,
         );
-        $middleware->web(append: [\App\Http\Middleware\CheckLocalization::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckLocalization::class,
+            \App\Http\Middleware\SyncDaisyUnitOnLogin::class,
+        ]);
         $middleware->alias([
             'auth' => \App\Http\Middleware\Authenticate::class,
             'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
