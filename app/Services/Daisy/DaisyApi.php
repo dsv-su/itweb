@@ -89,7 +89,7 @@ class DaisyApi
 
         foreach ($employee->departments ?? [] as $department) {
             foreach ($department->units ?? [] as $unit) {
-                $name = $unit->name ?? null;
+                $name = $unit->designation ?? null;
                 if (is_string($name) && $name !== '') {
                     return $name;
                 }
