@@ -247,6 +247,7 @@ Route::prefix('vice-settings')
         Route::post('form', 'form')->name('form');
         // Handle "registrator" submission
         Route::post('registrator', 'registrator')->name('registrator');
+        Route::post('unit-heads', 'updateUnitHeads')->name('unit_heads');
     });
 /*
 |--------------------------------------------------------------------------
@@ -266,3 +267,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
 | Maintenance / Test
 |--------------------------------------------------------------------------
 */
+Route::get('/test', [\App\Http\Controllers\TestController::class, 'test'])->name('test');

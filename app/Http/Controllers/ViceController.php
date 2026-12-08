@@ -31,11 +31,28 @@ class ViceController extends Controller
                                         ['files' => []]);
 
         $viewData['dsv'] = SettingsVice::firstOrCreate();
+        $viewData['unitHeadIds'] = SettingsVice::unitHeadIds($viewData['dsv']);
+        $viewData['availableUsers'] = User::orderBy('name')->get(['id', 'name', 'email', 'unit']);
 
 
         return (new \Statamic\View\View)
             ->template('requests.vice.settings')
             ->with($viewData);
+    }
+
+    public function updateUnitHeads(Request $request)
+    {
+        $validated = $request->validateWithBag('unitHeads', [
+            'unit_head_ids' => ['sometimes', 'array'],
+            'unit_head_ids.*' => ['required', 'string', 'distinct', 'exists:users,id'],
+        ]);
+
+        $settings = SettingsVice::firstOrCreate();
+        $settings->unit_head_ids = array_values($validated['unit_head_ids'] ?? []);
+        $settings->save();
+
+        return redirect()->to(route('vice_settings.index').'#settings-proposal-options')
+            ->with('success', 'Unit Heads updated.');
     }
 
     public function oh(Request $request)

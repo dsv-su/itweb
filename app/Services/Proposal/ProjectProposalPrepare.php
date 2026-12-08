@@ -4,18 +4,18 @@ namespace App\Services\Proposal;
 
 use App\Models\ProjectProposal;
 use App\Models\ResearchArea;
+use App\Models\SettingsVice;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class ProjectProposalPrepare
 {
     public function prepareProjectProposalData(?string $id = null)
     {
-        $roleIdsUnitHead = $this->getUserIdsByGroup('enhetschef');
-        $unitheads = User::whereIn('id', $roleIdsUnitHead)
-            ->whereNotNull('unit')   // ensure unit is populated
-            ->orderBy('unit')   // ASC by default
+        $unitheads = User::whereIn('id', SettingsVice::unitHeadIds(SettingsVice::first()))
+            ->orderBy('unit')
+            ->orderBy('name')
             ->get();
         $research_areas = ResearchArea::all();
 
@@ -38,11 +38,11 @@ class ProjectProposalPrepare
             $proposal->save();
         }
 
-        return compact('unitheads', 'research_areas', 'proposal');
-    }
+        $previousUnitHeads = User::whereIn('id', Arr::wrap($proposal->pp['unit_head'] ?? []))
+            ->whereNotIn('id', $unitheads->modelKeys())
+            ->get()
+            ->keyBy('id');
 
-    private function getUserIdsByGroup($group)
-    {
-        return DB::table('group_user')->where('group_id', $group)->pluck('user_id');
+        return compact('unitheads', 'previousUnitHeads', 'research_areas', 'proposal');
     }
 }

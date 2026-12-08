@@ -6,13 +6,13 @@
         <div class="mx-auto max-w-screen-2xl px-4 lg:px-12">
             <div class="rounded-xl bg-white shadow-md dark:bg-gray-800"
                  x-data="{
-                     activeTab: 'general',
+                     activeTab: '{{ $errors->unitHeads->any() ? 'proposal-options' : 'general' }}',
                      tabs: ['general', 'proposal-options', 'overhead', 'contacts', 'notifications'],
                      init() {
                          const hash = window.location.hash.replace('#settings-', '');
                          const previousTabs = { form: 'general', budget: 'general', research: 'proposal-options', funding: 'proposal-options', registrator: 'contacts', 'fo-eu': 'contacts', 'fo-other': 'contacts', sent: 'notifications', granted: 'notifications' };
                          const tab = previousTabs[hash] || hash;
-                         if (this.tabs.includes(tab)) this.activeTab = tab;
+                         if (!@js($errors->unitHeads->any()) && this.tabs.includes(tab)) this.activeTab = tab;
                      },
                      selectTab(tab) {
                          this.activeTab = tab;
@@ -41,7 +41,7 @@
                          aria-orientation="horizontal" @keydown="moveTab($event)">
                         @foreach ([
                             'general' => ['General', 'Form availability and budget template'],
-                            'proposal-options' => ['Proposal options', 'Research subjects and funding organizations'],
+                            'proposal-options' => ['Proposal options', 'Research subjects, funding organizations and Unit Heads'],
                             'overhead' => ['Overhead', 'Project overhead settings'],
                             'contacts' => ['Contacts', 'Registrator and financial officers'],
                             'notifications' => ['Notifications', 'Proposal updates and monthly statistics'],
@@ -102,6 +102,9 @@
                             <div class="pt-8">
                                 <h2 class="mb-5 text-lg font-semibold text-gray-900 dark:text-white">Funding organizations</h2>
                                 <livewire:pp.funding-org-edit />
+                            </div>
+                            <div class="pt-8">
+                                @include('requests.vice.partials.unit_heads')
                             </div>
                         </div>
                     </section>

@@ -10,7 +10,6 @@ use App\Models\ProjectProposal;
 use App\Models\ResearchArea;
 use App\Models\SettingsFo;
 use App\Models\TravelRequest;
-use App\Models\User;
 use App\Services\Review\DashboardRole;
 use App\Services\Review\RequestReviewHandler;
 use Illuminate\Http\Request;
@@ -41,7 +40,8 @@ class ReviewController extends Controller
     private function renderProjectProposal($proposal, string $mode)
     {
         $dashboard = $proposal->dashboard;
-        $viewData = $this->prepareProjectProposalData() + [
+        $viewData = [
+                'research_areas' => ResearchArea::all(),
                 'proposal'   => $proposal,
                 'dashboard'  => $dashboard,
                 'type'       => $mode,
@@ -56,24 +56,6 @@ class ReviewController extends Controller
         }
 
         return $this->createView('pp.create', 'mylayout', $viewData);
-    }
-
-    private function prepareProjectProposalData(): array
-    {
-        $unitHeadIds = $this->getUserIdsByGroup('enhetschef');
-
-        return [
-            'unitheads'      => User::whereIn('id', $unitHeadIds)->get(),
-            'research_areas' => ResearchArea::all(),
-        ];
-    }
-
-    private function getUserIdsByGroup($groupIdOrSlug): array
-    {
-        return DB::table('group_user')
-            ->where('group_id', $groupIdOrSlug)
-            ->pluck('user_id')
-            ->all();
     }
 
     private function createView($template, $layout, array $data)

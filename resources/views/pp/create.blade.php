@@ -308,8 +308,8 @@
                 const existingRow = container.querySelector('.unithead-row');
                 const newRow = existingRow.cloneNode(true);
 
-                // Clear selection in the cloned select
                 const newSelect = newRow.querySelector('select');
+                newSelect.querySelector('[data-previous-unit-head]')?.remove();
                 newSelect.selectedIndex = -1;
 
                 // If the select had an id, remove it to avoid duplicate ids
