@@ -20,7 +20,7 @@ class AwaitingProjectProposal extends Component
         $awiting = new AwaitingDashboard($user);
         $awaitingDashboard = $awiting->proposals();
 
-        $proposals = ProjectProposal::with('dashboard')
+        $proposals = ProjectProposal::with(['dashboard', 'submitter'])
             ->whereIn('id', $awaitingDashboard)
             ->orderBy('created_at', 'desc')
             ->get();

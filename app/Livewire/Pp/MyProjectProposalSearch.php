@@ -19,7 +19,7 @@ class MyProjectProposalSearch extends Component
     {
         $user = Auth::user();
         $search = trim($this->searchProposal);
-        $query = ProjectProposal::with('dashboard')
+        $query = ProjectProposal::with(['dashboard', 'submitter'])
             ->when($search === '', fn ($query) => $query->where('user_id', $user->id))
             //Exclude pending
             ->where('status_stage3', '!=', 'pending')

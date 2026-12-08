@@ -11,6 +11,17 @@
         Accordion list. Use Enter or Space to expand a proposal. Press Escape to collapse.
     </p>
 
+    @php
+        $unitBadgeColors = [
+            'ACT' => 'bg-[#dbeafe] text-[#1e3a8a] dark:bg-[#1e3a8a] dark:text-[#dbeafe]',
+            'IDEAL' => 'bg-[#ede9fe] text-[#4c1d95] dark:bg-[#4c1d95] dark:text-[#ede9fe]',
+            'IS' => 'bg-[#ccfbf1] text-[#134e4a] dark:bg-[#134e4a] dark:text-[#ccfbf1]',
+            'MIDAS' => 'bg-[#fef3c7] text-[#78350f] dark:bg-[#78350f] dark:text-[#fef3c7]',
+            'SAS' => 'bg-[#fce7f3] text-[#831843] dark:bg-[#831843] dark:text-[#fce7f3]',
+            'SPIDER' => 'bg-[#dcfce7] text-[#14532d] dark:bg-[#14532d] dark:text-[#dcfce7]',
+        ];
+    @endphp
+
     @forelse($proposals as $proposal)
         <div wire:key="{{ $proposal->id }}">
             <div x-data="{ id: $id('accordion') }" class="group">
@@ -47,6 +58,11 @@
                                     <span>
                                         <span class="text-gray-500 dark:text-neutral-400">Principal Investigator:</span>
                                         <span class="font-semibold">{{ $proposal->pp['principal_investigator'] }}</span>
+                                        @if(filled($unit = $proposal->submitter?->unit))
+                                            <span class="ml-1 inline-block rounded border border-current px-1.5 py-0.5 text-[0.7rem] font-semibold {{ $unitBadgeColors[strtoupper(trim($unit))] ?? 'bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100' }}">
+                                                {{ $unit }}
+                                            </span>
+                                        @endif
                                     </span>
                                 </span>
 

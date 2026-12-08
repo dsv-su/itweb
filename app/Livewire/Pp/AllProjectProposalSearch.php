@@ -30,7 +30,7 @@ class AllProjectProposalSearch extends Component
     {
         $search = trim($this->searchProposal);
 
-        $query = ProjectProposal::with('dashboard')
+        $query = ProjectProposal::with(['dashboard', 'submitter'])
             ->where('status_stage3', '!=', 'pending')
             ->when($search !== '', fn ($query) => $query->matchingProposalText($search))
             ->when($this->hideDenied, function($query) {
