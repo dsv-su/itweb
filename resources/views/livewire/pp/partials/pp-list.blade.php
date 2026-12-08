@@ -54,12 +54,12 @@
                             <!-- Main Researcher and other details -->
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1
                                         text-xs leading-normal text-gray-800 dark:text-neutral-200">
-                                <span class="inline-flex items-center gap-x-1.5">
-                                    <span>
-                                        <span class="text-gray-500 dark:text-neutral-400">Principal Investigator:</span>
+                                <span class="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                    <span class="text-gray-500 dark:text-neutral-400">Principal Investigator:</span>
+                                    <span class="inline-flex min-w-0 items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 dark:bg-neutral-800">
                                         <span class="font-semibold">{{ $proposal->pp['principal_investigator'] }}</span>
                                         @if(filled($unit = $proposal->submitter?->unit))
-                                            <span class="ml-1 inline-block rounded border border-current px-1.5 py-0.5 text-[0.7rem] font-semibold {{ $unitBadgeColors[strtoupper(trim($unit))] ?? 'bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100' }}">
+                                            <span class="shrink-0 rounded border border-current px-1 text-[0.65rem] font-semibold {{ $unitBadgeColors[strtoupper(trim($unit))] ?? 'bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100' }}">
                                                 {{ $unit }}
                                             </span>
                                         @endif
