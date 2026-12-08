@@ -267,5 +267,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 | Maintenance / Test
 |--------------------------------------------------------------------------
 */
-Route::get('/test', [\App\Http\Controllers\TestController::class, 'test'])->name('test');
-Route::get('/server', [\App\Http\Controllers\TestController::class, 'server'])->name('server');
+//Route::get('/test', [\App\Http\Controllers\TestController::class, 'test'])->name('test');
+//Route::get('/server', [\App\Http\Controllers\TestController::class, 'server'])->name('server');
