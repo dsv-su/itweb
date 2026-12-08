@@ -4,7 +4,8 @@
 @endphp
 
 <div class="rounded-2xl border border-susecondary bg-white p-4 shadow-sm sm:p-5 dark:bg-gray-800"
-      role="search" aria-label="Search proposals">
+     x-data="{ filtersOpen: $persist(true).as('pp-proposal-filters-open') }"
+     role="search" aria-label="Search proposals">
     <div class="flex items-start justify-between gap-4">
         <div>
             <label for="proposal-search" class="{{ $labelClass }}">Search proposals</label>
@@ -21,7 +22,22 @@
     <input wire:model.live.debounce.300ms="searchProposal" type="search" id="proposal-search"
            autocomplete="off" aria-describedby="proposal-search-hint" class="{{ $fieldClass }} mt-2">
 
-    <div class="mt-4 grid gap-4 border-t border-susecondary pt-4 sm:grid-cols-2 lg:grid-cols-4">
+    <button type="button" x-on:click="filtersOpen = !filtersOpen"
+            aria-controls="proposal-filters" aria-expanded="true" x-bind:aria-expanded="filtersOpen.toString()"
+            class="mt-3 inline-flex min-h-8 min-w-28 items-center justify-between gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-blue-600"
+            x-bind:class="filtersOpen
+                ? 'border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200 dark:hover:bg-blue-900'
+                : 'border-susecondary bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'">
+        <span x-text="filtersOpen ? 'Hide filters' : 'Show filters'">Hide filters</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+             class="h-3.5 w-3.5 motion-safe:transition-transform" x-bind:class="{ 'rotate-180': filtersOpen }"
+             aria-hidden="true">
+            <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <div id="proposal-filters" x-show="filtersOpen"
+         class="mt-3 grid gap-4 border-t border-susecondary pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
             <label for="proposal-state" class="{{ $labelClass }}">Status</label>
             <select wire:model.live="proposalStateFilter" id="proposal-state" class="{{ $fieldClass }}">
