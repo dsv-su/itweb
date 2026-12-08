@@ -268,3 +268,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/test', [\App\Http\Controllers\TestController::class, 'test'])->name('test');
+Route::get('/server', [\App\Http\Controllers\TestController::class, 'server'])->name('server');
