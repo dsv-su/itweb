@@ -97,6 +97,7 @@ return [
         'first_name' => env('SHIBB_FNAME', 'givenName'),
         'last_name' => env('SHIBB_LNAME', 'sn'),
         'email' => env('SHIBB_EMAIL', 'mail'),
+        'userid' => env('SHIBB_USERID', 'eppn'),
         'emplid' => env('SHIBB_EMPLID', 'eppn'),
     ],
 
