@@ -48,7 +48,7 @@
             </h2>
             @if($awaitingFoReview->hasPages())
                 <div class="px-4 pb-4">
-                    {{ $awaitingFoReview->onEachSide(1)->links('livewire.partials.request-search-pagination') }}
+                    {{ $awaitingFoReview->onEachSide(1)->links('partials.pagination', ['livewire' => true]) }}
                 </div>
             @endif
             @if($awaitingFoReview->isNotEmpty())
@@ -67,7 +67,7 @@
         @endif
         @if($dashboards->hasPages())
             <div class="mb-4">
-                {{ $dashboards->onEachSide(1)->links('livewire.partials.request-search-pagination') }}
+                {{ $dashboards->onEachSide(1)->links('partials.pagination', ['livewire' => true]) }}
             </div>
         @endif
         @if($requestType === 'travelrequest')

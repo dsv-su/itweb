@@ -60,29 +60,29 @@
                     </button>
                 </div>
 
-                <div class="mt-2 mb-4 flex justify-between items-center">
+                <nav aria-label="Pagination" class="my-4 flex flex-wrap items-center justify-between gap-2">
                     <button
                         type="button"
                         wire:click="prevPage" @disabled($page<=1)
-                        class="inline-flex items-center px-1 py-0.5 bg-white border border-blue-600 text-blue-600 rounded-md font-semibold text-[0.5rem]
-                        uppercase tracking-widest hover:bg-blue-600 hover:text-white active:bg-blue-700 focus:outline-none focus:border-blue-800 focus:ring ring-blue-300
-                        disabled:opacity-25 transition ease-in-out duration-150">
+                        class="inline-flex items-center px-3 py-2 bg-white border border-blue-600 text-blue-600 rounded-md font-semibold text-sm
+                        hover:bg-blue-600 hover:text-white active:bg-blue-700 focus:outline-none focus:border-blue-800 focus:ring ring-blue-300
+                        dark:border-blue-300 dark:bg-slate-800 dark:text-blue-200 disabled:opacity-50 transition ease-in-out duration-150">
                         &larr; Previous
                     </button>
 
-                    <span class="mt-2 inline-flex items-center px-1 py-0.5 bg-white text-blue-600 font-semibold text-[0.85rem]
-                           uppercase tracking-widest hover:bg-blue-600 hover:text-white active:bg-blue-700 focus:outline-none focus:border-blue-800 focus:ring ring-blue-300
-                           disabled:opacity-25 transition ease-in-out duration-150">Page {{ $page }} of {{ $totalPages }}</span>
+                    <span aria-current="page" class="rounded-md bg-blue-800 px-3 py-2 text-sm font-bold text-white dark:bg-blue-200 dark:text-blue-950">
+                        Page {{ $page }} of {{ $totalPages }}
+                    </span>
 
                     <button
                         type="button"
                         wire:click="nextPage" @disabled($page>=$totalPages)
-                        class="inline-flex items-center px-1 py-0.5 bg-white border border-blue-600 text-blue-600 rounded-md font-semibold text-[0.5rem]
-                           uppercase tracking-widest hover:bg-blue-600 hover:text-white active:bg-blue-700 focus:outline-none focus:border-blue-800 focus:ring ring-blue-300
-                           disabled:opacity-25 transition ease-in-out duration-150">
+                        class="inline-flex items-center px-3 py-2 bg-white border border-blue-600 text-blue-600 rounded-md font-semibold text-sm
+                           hover:bg-blue-600 hover:text-white active:bg-blue-700 focus:outline-none focus:border-blue-800 focus:ring ring-blue-300
+                           dark:border-blue-300 dark:bg-slate-800 dark:text-blue-200 disabled:opacity-50 transition ease-in-out duration-150">
                         Next &rarr;
                     </button>
-                </div>
+                </nav>
                 <span class="mb-2 inline-flex items-center px-3 py-1.5 rounded-md border border-blue-200 bg-blue-50 text-blue-900 text-sm font-semibold
                             dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100">
                     Total: {{ $totalOrgs }}

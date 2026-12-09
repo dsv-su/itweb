@@ -1,20 +1,20 @@
 <a
     {{--}}href="{{ config('app.url') }}"{{--}}
     href="{{ route('pp.show', 'my') }}"
-    class="ml-5 flex items-center dark:text-white
+    class="site-nav__brand
          focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2
          dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-gray-800 rounded"
     aria-label="DSV ProjectProposals — go to My Proposals"
 >
-    <div class="flex items-center opacity-90 dark:text-white">
+    <div class="flex items-center">
     <span
-        class="px-1 py-1 text-xl leading-none border-2 border-suprimary rounded-lg dark:border-gray-200"
+        class="site-nav__monogram"
         aria-hidden="true"
     >
       DSV
     </span>
 
-        <span class="ml-0.5 mb-1 text-xl font-sudepartment whitespace-nowrap">
+        <span class="site-nav__brand-label whitespace-nowrap">
       {{ __("ProjectProposals") }}
     </span>
 

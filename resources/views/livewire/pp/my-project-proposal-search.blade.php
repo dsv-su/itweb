@@ -31,7 +31,7 @@
             {{-- Pagination --}}
             @if ($proposals->hasPages())
                 <nav aria-label="Proposal pages" class="mt-4">
-                    {{ $proposals->links() }}
+                    {{ $proposals->links('partials.pagination', ['livewire' => true]) }}
                 </nav>
             @endif
 

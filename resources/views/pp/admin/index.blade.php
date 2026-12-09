@@ -161,7 +161,7 @@
 
             <div class="border-t border-gray-200 px-4 py-4 sm:px-6 dark:border-neutral-700">
                 @if($proposals->hasPages())
-                    {{ $proposals->links() }}
+                    {{ $proposals->links('partials.pagination') }}
                 @else
                     <p class="text-sm text-gray-500 dark:text-neutral-400">Showing {{ number_format($proposals->count()) }} of {{ number_format($proposals->total()) }} {{ \Illuminate\Support\Str::plural('proposal', $proposals->total()) }}</p>
                 @endif
