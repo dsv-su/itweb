@@ -32,8 +32,10 @@ class StatsController extends Controller
         $validated = $request->validate([
             'download' => ['nullable', 'in:xlsx'],
             'year' => ['nullable', 'integer', 'between:1000,9999'],
+            'unit_by' => ['nullable', 'in:approver,submitter'],
         ]);
         $fromYear = (int) ($validated['year'] ?? now()->year);
+        $unitBy = $validated['unit_by'] ?? 'approver';
         $committed = ['sent', 'granted'];
         $granted = ['granted'];
         $committedInvestigators = $investigators->counts($fromYear, false);
@@ -52,8 +54,8 @@ class StatsController extends Controller
                 ),
                 'DSV units' => $charts->proposalComparison(
                     'comparisonUnits',
-                    $stats->counts($fromYear, $committed),
-                    $stats->counts($fromYear, $granted),
+                    $stats->counts($fromYear, $committed, $unitBy === 'submitter'),
+                    $stats->counts($fromYear, $granted, $unitBy === 'submitter'),
                 ),
             ];
         }
@@ -69,6 +71,7 @@ class StatsController extends Controller
 
         return (new View)->template('stats.proposal_comparison')->layout('mylayout')->with([
             'fromYear' => $fromYear,
+            'unitBy' => $unitBy,
             'years' => $this->availableYears($fromYear),
             'breadcrumb' => 'Stats',
             'canViewBudgetSummary' => $this->canViewBudgetSummary($request),
@@ -84,13 +87,16 @@ class StatsController extends Controller
 
         $validated = $request->validate([
             'year' => ['nullable', 'integer', 'between:1000,9999'],
+            'unit_by' => ['nullable', 'in:approver,submitter'],
         ]);
         $fromYear = (int) ($validated['year'] ?? now()->year);
-        $committed = $stats->summary($fromYear, ['sent', 'granted']);
-        $granted = $stats->summary($fromYear, ['granted']);
+        $unitBy = $validated['unit_by'] ?? 'approver';
+        $committed = $stats->summary($fromYear, ['sent', 'granted'], 'unit', $unitBy === 'submitter');
+        $granted = $stats->summary($fromYear, ['granted'], 'unit', $unitBy === 'submitter');
 
         return (new View)->template('stats.proposal_budgets')->layout('mylayout')->with([
             'fromYear' => $fromYear,
+            'unitBy' => $unitBy,
             'years' => $this->availableYears($fromYear),
             'breadcrumb' => 'Stats',
             'canViewBudgetSummary' => true,
@@ -117,21 +123,24 @@ class StatsController extends Controller
         $validated = $request->validate([
             'download' => ['nullable', 'in:xlsx'],
             'year' => ['nullable', 'integer', 'between:1000,9999'],
+            'unit_by' => ['nullable', 'in:approver,submitter'],
             'breakdown' => ['nullable', 'in:overview,unit,research_area,budget'],
         ]);
         $breakdown = $validated['breakdown'] ?? 'overview';
         $canViewBudgetSummary = $this->canViewBudgetSummary($request);
         $fromYear = (int) ($validated['year'] ?? now()->year);
+        $unitBy = $validated['unit_by'] ?? 'approver';
         if ($breakdown === 'budget') {
             abort_unless($canViewBudgetSummary, 403);
             abort_if(($validated['download'] ?? null) === 'xlsx', 404, 'No chart data available for this selection.');
 
-            return redirect()->route('pp.stats.budget', ['year' => $fromYear]);
+            return redirect()->route('pp.stats.budget', ['year' => $fromYear, 'unit_by' => $unitBy]);
         }
 
         $years = $this->availableYears($fromYear);
         $data = [
             'fromYear' => $fromYear,
+            'unitBy' => $unitBy,
             'years' => $years,
             'breadcrumb' => 'Stats',
             'canViewBudgetSummary' => $canViewBudgetSummary,
@@ -146,7 +155,7 @@ class StatsController extends Controller
 
         if ($breakdown !== 'overview') {
             // Sent breakdowns include subsequent grants, but not internal approvals.
-            $summary = app(ProposalUnitStats::class)->summary($fromYear, $states, $breakdown);
+            $summary = app(ProposalUnitStats::class)->summary($fromYear, $states, $breakdown, $unitBy === 'submitter');
             $data += app(BreakdownCharts::class)->build($summary, $granted, $breakdown);
             $template = 'stats.proposal_units';
         } else {

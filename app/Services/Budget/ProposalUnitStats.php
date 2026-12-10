@@ -9,24 +9,24 @@ use Illuminate\Support\Arr;
 
 class ProposalUnitStats
 {
-    public function counts(int $year, array $states): array
+    public function counts(int $year, array $states, bool $bySubmitter = false): array
     {
-        return $this->summary($year, $states)['counts'];
+        return $this->summary($year, $states, 'unit', $bySubmitter)['counts'];
     }
 
-    public function summary(int $year, array $states, string $breakdown = 'unit'): array
+    public function summary(int $year, array $states, string $breakdown = 'unit', bool $bySubmitter = false): array
     {
         $proposals = ProjectProposal::query()
             ->whereIn('id', Dashboard::query()->select('request_id')->whereIn('state', $states))
             ->where('pp->submission_deadline', '>=', "$year-01-01")
             ->where('pp->submission_deadline', '<=', "$year-12-31")
-            ->get(['pp']);
+            ->get(['pp', 'user_id']);
 
         $units = collect();
         if ($breakdown === 'unit') {
-            $headIds = $proposals->flatMap(fn ($proposal) => Arr::wrap($proposal->pp['unit_head'] ?? []))
+            $userIds = $proposals->flatMap(fn ($proposal) => $this->unitUserIds($proposal, $bySubmitter))
                 ->filter()->unique()->values();
-            $units = User::query()->whereIn('id', $headIds)->pluck('unit', 'id');
+            $units = User::query()->whereIn('id', $userIds)->pluck('unit', 'id');
         }
         $counts = [];
         $phdYears = [];
@@ -42,8 +42,8 @@ class ProposalUnitStats
             if ($breakdown === 'research_area') {
                 $proposalUnits = collect([trim((string) ($proposal->pp['research_area'] ?? '')) ?: 'Unknown research subject']);
             } else {
-                // Count a proposal once per distinct unit, even when several heads share it.
-                $proposalUnits = collect(Arr::wrap($proposal->pp['unit_head'] ?? []))
+                // Count a proposal once per distinct unit.
+                $proposalUnits = collect($this->unitUserIds($proposal, $bySubmitter))
                     ->map(fn ($id) => trim((string) ($units[$id] ?? '')) ?: 'Unknown unit')
                     ->unique();
                 if ($proposalUnits->isEmpty()) {
@@ -117,6 +117,13 @@ class ProposalUnitStats
         }
 
         return ['counts' => $counts, 'budgets' => $budgets, 'budget_totals' => $budgetTotals, 'agencies' => $agencies, 'cofinancing' => $cofinancing, 'phd_years' => $phdYears, 'investigators' => $investigators, 'investigator_budgets' => $investigatorBudgets, 'co_investigators' => $coInvestigators];
+    }
+
+    private function unitUserIds(ProjectProposal $proposal, bool $bySubmitter): array
+    {
+        return $bySubmitter
+            ? Arr::wrap($proposal->user_id)
+            : Arr::wrap($proposal->pp['unit_head'] ?? []);
     }
 
     private function sortInvestigatorCounts(array $groups): array
