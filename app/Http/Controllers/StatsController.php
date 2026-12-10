@@ -64,7 +64,7 @@ class StatsController extends Controller
             abort_unless($comparisonCharts !== [], 404, 'No chart data available for this selection.');
 
             return Excel::download(
-                new StatsExport(['comparisonCharts' => $comparisonCharts], false, 'comparison', $fromYear),
+                new StatsExport(['comparisonCharts' => $comparisonCharts, 'unitBy' => $unitBy], false, 'comparison', $fromYear),
                 'proposal-stats-committed-and-granted-'.$fromYear.'.xlsx'
             );
         }

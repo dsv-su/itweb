@@ -10,12 +10,16 @@ class StatsExport implements WithMultipleSheets
 
     public function sheets(): array
     {
+        $unitContext = ($this->data['unitBy'] ?? 'approver') === 'submitter'
+            ? 'Units are based on the proposal submitter’s recorded unit'
+            : 'Units are based on approving unit heads’ units (proposals may appear in multiple units)';
+
         if ($this->breakdown === 'comparison') {
             $context = 'Submission deadlines in '.$this->year.' | Committed includes sent and granted proposals';
             $sheets = [];
             foreach ($this->data['comparisonCharts'] as $title => $chart) {
                 $sheetContext = $title === 'DSV units'
-                    ? $context.' | Proposals may appear in multiple units'
+                    ? $context.' | '.$unitContext
                     : $context;
                 $sheets[] = new StatsChartSheet($title, $chart, $sheetContext, count($sheets) + 1);
             }
@@ -60,7 +64,7 @@ class StatsExport implements WithMultipleSheets
         }
 
         $context = ($this->granted ? 'Granted' : 'Committed').' proposals | Submission deadlines in '.$this->year.' | '.match ($this->breakdown) {
-            'unit' => 'Per unit (proposals may appear in multiple units)',
+            'unit' => $unitContext,
             'research_area' => 'Per research subject',
             default => 'Overview',
         };
